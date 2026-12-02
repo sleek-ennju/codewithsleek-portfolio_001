@@ -27,7 +27,8 @@ they had arrived, and the inbox lived behind a "Contact" link he never had reaso
 - **5b built and on the v3 preview (2 Dec 2026):** graphite rail with drawn icons and the beam on the active
   item; dated top bar with the bell; Overview rebuilt (greeting, leads 30 days vs previous 30, Needs your
   attention, linked figures, recent activity); `admin.css` re-skins every existing screen; v3 sign-in page.
-  Checked signed in (preview-only test admin) on all 8 screens at 1440 and 390: no console errors.
+  Checked signed in (preview-only test admin) on all 8 screens at 1440 and 390: no console errors. The test
+  admin was deleted from the preview database afterwards (sign-in refused), and its script removed from the build.
   Media uploads are off on previews only (Cloudinary keys are Production-only).
 - Previews write to their own Neon branch, not the live database (a test sent on a preview never reached the
   live inbox).
