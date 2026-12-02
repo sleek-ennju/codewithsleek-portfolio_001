@@ -30,6 +30,15 @@ they had arrived, and the inbox lived behind a "Contact" link he never had reaso
   Checked signed in (preview-only test admin) on all 8 screens at 1440 and 390: no console errors. The test
   admin was deleted from the preview database afterwards (sign-in refused), and its script removed from the build.
   Media uploads are off on previews only (Cloudinary keys are Production-only).
+- **5c built and on the v3 preview (2 Dec 2026), waiting on Emmanuel's run-through:** the `admin_security`
+  migration applied on the preview branch; sign-in, forgot and reset screens render with no console errors.
+  `scripts/security-test.mjs` passes against the preview: every admin page redirects to sign-in, every admin API
+  and the cron refuse (401), a forged reset token is refused, no secrets in the client scripts, every non-public
+  server action calls `requireAdmin()` first, email links come from `publicOrigin()`. The reset page now also
+  sends a `no-referrer` header. The security rules are in `CLAUDE.md`. Not testable from outside: the
+  forgot-password limit (it answers the same either way, by design) and the signed-in checks (no test admin);
+  those are covered by the source checks and the run-through. Left over: the v2 contact form action
+  (`submitContactForm`, unrouted) goes when the v2 home folder is removed.
 - Previews write to their own Neon branch, not the live database (a test sent on a preview never reached the
   live inbox).
 
