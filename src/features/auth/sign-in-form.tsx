@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
 
+import { toast, useActionToast } from "@/components/admin/toast";
+
 import { finishSignIn, startSignIn, type SignInState } from "./actions";
 
 function Submit({ idle, busy }: { idle: string; busy: string }) {
@@ -12,15 +14,6 @@ function Submit({ idle, busy }: { idle: string; busy: string }) {
     <button className="admin-primary-button" disabled={pending} aria-disabled={pending} type="submit">
       <span aria-live="polite">{pending ? busy : idle}</span>
     </button>
-  );
-}
-
-function ErrorLine({ text }: { text?: string }) {
-  if (!text) return null;
-  return (
-    <p className="admin-form-error" role="alert">
-      {text}
-    </p>
   );
 }
 
@@ -37,6 +30,15 @@ export function SignInForm({ notice }: { notice?: string }) {
   useEffect(() => {
     if (step === "code" || step === "setup") codeRef.current?.focus();
   }, [step, second]);
+
+  // errors and the after-reset notice are toasts (5d), not lines pushed into the form
+  useActionToast(first, () => (first.error ? { tone: "error", title: "Couldn't sign in", description: first.error } : null));
+  useActionToast(second, () =>
+    second.error ? { tone: "error", title: second.step === "password" ? "Sign in again" : "Code not accepted", description: second.error } : null,
+  );
+  useEffect(() => {
+    if (notice) toast.success(notice, { id: "notice" });
+  }, [notice]);
 
   if (step === "code" || step === "setup") {
     return (
@@ -72,11 +74,7 @@ export function SignInForm({ notice }: { notice?: string }) {
           placeholder="123456"
           required
           aria-invalid={second.error ? true : undefined}
-          aria-describedby={second.error ? "code-error" : undefined}
         />
-        <div id="code-error">
-          <ErrorLine text={second.error} />
-        </div>
         <Submit idle={step === "setup" ? "Confirm and sign in" : "Sign in"} busy="Checking…" />
         <p className="adm-login-alt">
           <Link href="/admin/login">Use a different account</Link>
@@ -87,16 +85,18 @@ export function SignInForm({ notice }: { notice?: string }) {
 
   return (
     <form action={startAction} className="admin-login-form">
-      {notice && !ctx.error && (
-        <p className="adm-login-notice" role="status">
-          {notice}
-        </p>
-      )}
       <label htmlFor="admin-email">Email</label>
       <input id="admin-email" name="email" type="email" autoComplete="username" defaultValue={ctx.email} required />
       <label htmlFor="admin-password">Password</label>
-      <input id="admin-password" name="password" type="password" autoComplete="current-password" minLength={12} required />
-      <ErrorLine text={ctx.error} />
+      <input
+        id="admin-password"
+        name="password"
+        type="password"
+        autoComplete="current-password"
+        minLength={12}
+        required
+        aria-invalid={ctx.error ? true : undefined}
+      />
       <Submit idle="Continue" busy="Checking…" />
       <p className="adm-login-alt">
         <Link href="/admin/forgot">Forgot your password?</Link>

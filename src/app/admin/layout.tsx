@@ -2,7 +2,18 @@
 import "../globals.css";
 // v3 admin re-skin, loaded after v2's styles so it restyles the shared admin vocabulary (phase 5b)
 import "@/styles/admin/admin.css";
+// 5d: toasts, the enquiries inbox, the lit sign-in mark and the per-screen polish
+import "@/styles/admin/polish.css";
+
+import { Toaster } from "@/components/admin/toast";
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      {children}
+      <div className="adm-toast-root">
+        <Toaster />
+      </div>
+    </>
+  );
 }

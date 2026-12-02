@@ -30,7 +30,7 @@ export default async function TestimonialsPage() {
         <div>
           <p className="admin-eyebrow">Content system</p>
           <h1>Testimonials</h1>
-          <p>Publish concise, attributable client proof and associate it with relevant work.</p>
+          <p>What clients say, in the order the site shows it. Link each one to the project it&apos;s about.</p>
         </div>
       </div>
       <TestimonialManager

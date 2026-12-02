@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { getAdminSession } from "@/server/security/admin-session";
 import { SignInForm } from "@/features/auth/sign-in-form";
+import { LitMark } from "@/features/v3/layout/lit-mark";
 import { Logomark } from "@/features/v3/layout/logo";
 
 export const dynamic = "force-dynamic";
@@ -39,7 +40,9 @@ export default async function AdminLoginPage({ searchParams }: { searchParams: P
         <p className="adm-login-note">Private. There is no public sign-up.</p>
       </div>
       <aside className="adm-login-aside" aria-hidden="true">
-        <Logomark className="adm-login-mark" id="lm-login-aside" />
+        <div className="adm-login-stage">
+          <LitMark className="adm-login-mark" />
+        </div>
         <p>
           Every enquiry, every case study. <span>One calm place.</span>
         </p>

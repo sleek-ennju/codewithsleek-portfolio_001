@@ -29,7 +29,7 @@ export default async function AdminMediaPage() {
         <div>
           <p className="admin-eyebrow">Assets</p>
           <h1>Media</h1>
-          <p>Secure Cloudinary media with database references and deletion safeguards.</p>
+          <p>Images for case studies and testimonials. Anything still in use can&apos;t be deleted by mistake.</p>
         </div>
       </div>
       <MediaManager assets={assets} configured={configured} />

@@ -4,10 +4,9 @@ import { useEffect } from "react";
 
 import { markEnquiryRead } from "./actions";
 
-/** A deep link (?open=) scrolls to that enquiry and marks it read. */
+/** The enquiry in the reading pane counts as read (it stays New until you reply or decide). */
 export function OpenMarker({ id }: { id: string }) {
   useEffect(() => {
-    document.getElementById(`e-${id}`)?.scrollIntoView({ block: "start" });
     markEnquiryRead(id).catch(() => {});
   }, [id]);
   return null;

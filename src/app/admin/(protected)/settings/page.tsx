@@ -1,5 +1,5 @@
 import { signOutEverywhere } from "@/features/auth/actions";
-import { ChangePasswordForm } from "@/features/auth/reset-forms";
+import { ChangePasswordForm, SignOutEverywhereButton } from "@/features/auth/reset-forms";
 import { getSiteSettings } from "@/features/settings/queries";
 import { SettingsForm } from "@/features/settings/settings-form";
 import { ADMIN_TZ } from "@/server/clock";
@@ -50,11 +50,7 @@ export default async function SettingsPage() {
             <h3 className="adm-subhead">Sign out everywhere</h3>
             <p>Ends every session on every device, this one included. Use it if a laptop or phone goes missing.</p>
           </div>
-          <form action={signOutEverywhere}>
-            <button className="admin-danger-button" type="submit">
-              Sign out everywhere
-            </button>
-          </form>
+          <SignOutEverywhereButton action={signOutEverywhere} />
         </div>
       </section>
 

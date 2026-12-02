@@ -18,7 +18,7 @@ export default async function TechnologiesPage() {
         <div>
           <p className="admin-eyebrow">Content system</p>
           <h1>Technologies</h1>
-          <p>Maintain the reusable stack used across projects and the public portfolio.</p>
+          <p>The tools behind your work, grouped the way case studies show them.</p>
         </div>
       </div>
       <TechnologyManager

@@ -6,6 +6,31 @@ import { getDb } from "@/server/db";
 
 export const maxDuration = 150;
 
+/** A Lighthouse-style score ring: green from 90, amber from 50, red below. */
+function ScoreRing({ value, label }: { value: number | null; label: string }) {
+  const tone = value === null ? "none" : value >= 90 ? "good" : value >= 50 ? "ok" : "poor";
+  const r = 22;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className="adm-ring" data-tone={tone}>
+      <svg viewBox="0 0 56 56" aria-hidden="true">
+        <circle cx="28" cy="28" r={r} className="adm-ring-track" />
+        <circle
+          cx="28"
+          cy="28"
+          r={r}
+          className="adm-ring-value"
+          strokeDasharray={c}
+          strokeDashoffset={c * (1 - (value ?? 0) / 100)}
+          transform="rotate(-90 28 28)"
+        />
+      </svg>
+      <dt>{value ?? "—"}</dt>
+      <dd>{label}</dd>
+    </div>
+  );
+}
+
 export default async function AdminAuditsPage() {
   const [projects, audits] = await Promise.all([
     getDb().project.findMany({
@@ -42,10 +67,7 @@ export default async function AdminAuditsPage() {
         <div>
           <p className="admin-eyebrow">Measured evidence</p>
           <h1>Performance audits</h1>
-          <p>
-            Run dated Google PageSpeed checks, then choose which successful results are safe to show
-            publicly.
-          </p>
+          <p>Run a dated Google PageSpeed check on a live project, then choose which results the site may show.</p>
         </div>
       </div>
       <section className="admin-panel admin-audit-runner">
@@ -90,7 +112,7 @@ export default async function AdminAuditsPage() {
                     <span
                       className={`admin-status admin-audit-status-${audit.status.toLowerCase()}`}
                     >
-                      {audit.status}
+                      {audit.status.charAt(0) + audit.status.slice(1).toLowerCase()}
                     </span>
                     {audit.publicVisible && (
                       <span className="admin-status admin-status-published">Public</span>
@@ -126,10 +148,7 @@ export default async function AdminAuditsPage() {
                       { label: "Best practices", value: audit.bestPracticesScore },
                       { label: "SEO", value: audit.seoScore },
                     ].map((score) => (
-                      <div key={score.label}>
-                        <dt>{score.value ?? "—"}</dt>
-                        <dd>{score.label}</dd>
-                      </div>
+                      <ScoreRing key={score.label} value={score.value} label={score.label} />
                     ))}
                   </dl>
                 ) : audit.failureMessage ? (

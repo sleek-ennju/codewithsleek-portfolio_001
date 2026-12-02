@@ -39,6 +39,15 @@ they had arrived, and the inbox lived behind a "Contact" link he never had reaso
   forgot-password limit (it answers the same either way, by design) and the signed-in checks (no test admin);
   those are covered by the source checks and the run-through. Left over: the v2 contact form action
   (`submitContactForm`, unrouted) goes when the v2 home folder is removed.
+- **5d built (2 Dec 2026), on the v3 preview:** toasts replace every message in the page (one Toaster in the
+  admin root layout; `ActionNotification` now fires a toast; the timer is drawn as the beam; Undo on enquiry
+  status and Leads/Pitches moves; errors stay 8 s; screen readers hear them through live regions). Field-level
+  problems stay by their field (red ring). Enquiries is an inbox: list (who, needs, budget, two lines of the
+  message, age, a dot for waiting and amber after a day) and a reading pane (needs/budget/timeline at a glance,
+  the message at 17px/1.7, Reply, Copy email, status as one control, notes). Sign-in mark lit for the dark
+  panel (ice-to-electric gradient, halo, the beam traces it once). Projects as image cards; audits as score
+  rings; Media, Testimonials, Technologies, Settings restyled; the frosted top bar no longer ghosts the page.
+  Sign out everywhere now asks for a second tap.
 - Previews write to their own Neon branch, not the live database (a test sent on a preview never reached the
   live inbox).
 

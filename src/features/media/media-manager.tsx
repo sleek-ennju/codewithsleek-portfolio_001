@@ -137,7 +137,7 @@ export function MediaManager({ assets, configured }: { assets: Asset[]; configur
             )}
           </form>
         ) : (
-          <p className="admin-form-error">Add the Cloudinary credentials to enable uploads.</p>
+          <p className="adm-notice">Uploads are off here: this environment has no Cloudinary keys (they live on Production only).</p>
         )}
         {feedback && (
           <ActionNotification

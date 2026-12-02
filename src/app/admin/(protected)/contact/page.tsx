@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-import { saveEnquiryNotes, setEnquiryCategory, setEnquiryStatus } from "@/features/enquiries/actions";
+import { CopyEmail, EnquiryMove, EnquiryNotes, EnquiryStatus } from "@/features/enquiries/enquiry-actions";
 import { OpenMarker } from "@/features/enquiries/open-marker";
-import { nowMs } from "@/server/clock";
+import { ADMIN_TZ, nowMs } from "@/server/clock";
 import { getDb } from "@/server/db";
 
 export const metadata = { title: "Enquiries" };
@@ -16,20 +16,34 @@ const TABS = {
 type Tab = keyof typeof TABS;
 
 const STATUS_LABEL = { NEW: "New", REPLIED: "Replied", WON: "Won", NOT_A_FIT: "Not a fit", ARCHIVED: "Archived" } as const;
-const EMPTY: Record<Tab, string> = {
-  leads: "No leads waiting. New enquiries from the site appear here, and in the bell, the moment they arrive.",
-  pitches: "No pitches. Messages selling to you (SEO packages, outsourcing offers) are filed here quietly.",
-  held: "Nothing held. Messages caught by the spam checks are kept here, never thrown away.",
-  archived: "Nothing archived yet.",
+const EMPTY: Record<Tab, { title: string; body: string }> = {
+  leads: { title: "Inbox zero.", body: "New enquiries from the site land here, in the bell and in your email the moment they arrive." },
+  pitches: { title: "No pitches.", body: "Messages selling to you (SEO packages, outsourcing offers) are filed here quietly, never alerted." },
+  held: { title: "Nothing held.", body: "Messages caught by the spam checks are kept here with the reason, never thrown away." },
+  archived: { title: "Nothing archived yet.", body: "Archive a lead once it's finished and it moves here." },
 };
 
 function age(from: Date, now: number) {
+  const m = Math.floor((now - from.getTime()) / 60_000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} h`;
+  const d = Math.floor(h / 24);
+  if (d < 7) return `${d} d`;
+  return from.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: ADMIN_TZ });
+}
+
+function ageLong(from: Date, now: number) {
   const h = Math.floor((now - from.getTime()) / 3_600_000);
-  if (h < 1) return "just now";
+  if (h < 1) return "less than an hour ago";
   if (h < 24) return `${h} hour${h === 1 ? "" : "s"} ago`;
   const d = Math.floor(h / 24);
   return `${d} day${d === 1 ? "" : "s"} ago`;
 }
+
+const received = (d: Date) =>
+  d.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: ADMIN_TZ });
 
 function replyHref(e: { email: string; name: string }) {
   const first = e.name.split(" ")[0];
@@ -38,6 +52,20 @@ function replyHref(e: { email: string; name: string }) {
   return `mailto:${e.email}?subject=${subject}&body=${body}`;
 }
 
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join("") || "?";
+
+/**
+ * Enquiries as an inbox (5d): where clients' important information lands, so it reads like mail. A scannable
+ * list on the left (who, what they need, budget, a line of the message, how long it has waited) and the chosen
+ * enquiry in a reading pane: the answers at a glance, then the message set for reading, then the actions.
+ * On phones the list and the reading pane take turns (?open= shows the pane).
+ */
 export default async function EnquiriesPage({ searchParams }: { searchParams: Promise<{ tab?: string; open?: string }> }) {
   const sp = await searchParams;
   const db = getDb();
@@ -54,148 +82,193 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
     : null;
   const tab: Tab = fromOpen ?? (sp.tab && sp.tab in TABS ? (sp.tab as Tab) : "leads");
 
-  const [items, counts] = await Promise.all([
+  const [items, counts, newCount] = await Promise.all([
     db.contactSubmission.findMany({
       where: TABS[tab].where,
       orderBy: tab === "leads" ? [{ status: "asc" }, { createdAt: "desc" }] : { createdAt: "desc" },
       take: 200,
     }),
     Promise.all((Object.keys(TABS) as Tab[]).map((t) => db.contactSubmission.count({ where: TABS[t].where }))),
+    db.contactSubmission.count({ where: { category: "LEAD", status: "NEW" } }),
   ]);
-  const newCount = await db.contactSubmission.count({ where: { category: "LEAD", status: "NEW" } });
-  // open one at a time: the deep-linked enquiry, otherwise the oldest lead still waiting (the rest stay one line)
+  // the deep-linked enquiry, otherwise the oldest lead still waiting, otherwise the newest
   const oldestWaiting = [...items].reverse().find((e) => e.category === "LEAD" && e.status === "NEW")?.id;
-  const openId = sp.open ?? (tab === "leads" ? oldestWaiting : undefined);
+  const openId = (opened && items.some((e) => e.id === opened.id) ? opened.id : undefined) ?? oldestWaiting ?? items[0]?.id;
+  const e = items.find((i) => i.id === openId);
   const now = nowMs();
+  const href = (params: { tab?: Tab; open?: string }) => {
+    const q = new URLSearchParams();
+    if ((params.tab ?? tab) !== "leads") q.set("tab", params.tab ?? tab);
+    if (params.open) q.set("open", params.open);
+    const s = q.toString();
+    return `/admin/contact${s ? `?${s}` : ""}`;
+  };
 
   return (
-    <main className="admin-main enq">
+    <main className="admin-main enq" data-reading={sp.open ? "" : undefined}>
       <header className="enq-head">
-        <h1>Enquiries</h1>
-        <p>
-          {newCount
-            ? `${newCount} lead${newCount === 1 ? "" : "s"} waiting for a reply.`
-            : "No leads waiting for a reply."}
-        </p>
+        <div>
+          <h1>Enquiries</h1>
+          <p>
+            {newCount ? (
+              <>
+                <b>{newCount}</b> lead{newCount === 1 ? "" : "s"} waiting for a reply.
+              </>
+            ) : (
+              "Every lead has a reply."
+            )}
+          </p>
+        </div>
+        <nav className="enq-tabs" aria-label="Enquiry folders">
+          {(Object.keys(TABS) as Tab[]).map((t, i) => (
+            <Link key={t} href={href({ tab: t })} aria-current={t === tab ? "page" : undefined}>
+              {TABS[t].label}
+              <span>{counts[i]}</span>
+            </Link>
+          ))}
+        </nav>
       </header>
 
-      <nav className="enq-tabs" aria-label="Enquiry folders">
-        {(Object.keys(TABS) as Tab[]).map((t, i) => (
-          <Link key={t} href={`/admin/contact?tab=${t}`} aria-current={t === tab ? "page" : undefined}>
-            {TABS[t].label} <span>{counts[i]}</span>
-          </Link>
-        ))}
-      </nav>
-
       {items.length === 0 ? (
-        <p className="enq-empty">{EMPTY[tab]}</p>
+        <div className="enq-empty">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M6 26 12 10h24l6 16v12H6V26Z" />
+            <path d="M6 26h11l2 5h10l2-5h11" />
+          </svg>
+          <strong>{EMPTY[tab].title}</strong>
+          <p>{EMPTY[tab].body}</p>
+        </div>
       ) : (
-        <ul className="enq-list">
-          {items.map((e) => {
-            const waiting = e.category === "LEAD" && e.status === "NEW";
-            const late = waiting && now - e.createdAt.getTime() > 86_400_000;
-            return (
-              <li key={e.id} id={`e-${e.id}`} className="enq-card" data-new={waiting ? "" : undefined} data-late={late ? "" : undefined}>
-                <details open={e.id === openId}>
-                  <summary>
-                    <span className="enq-who">
-                      <strong>{e.name}</strong>
-                      {e.company && <span>{e.company}</span>}
+        <div className="enq-inbox">
+          <ul className="enq-rows" aria-label={TABS[tab].label}>
+            {items.map((row) => {
+              const waiting = row.category === "LEAD" && row.status === "NEW";
+              const late = waiting && now - row.createdAt.getTime() > 86_400_000;
+              return (
+                <li key={row.id}>
+                  <Link
+                    href={href({ open: row.id })}
+                    scroll={false}
+                    className="enq-row"
+                    aria-current={row.id === openId ? "true" : undefined}
+                    data-unread={!row.readAt ? "" : undefined}
+                    data-waiting={waiting ? "" : undefined}
+                    data-late={late ? "" : undefined}
+                  >
+                    <span className="enq-row-dot" aria-hidden="true" />
+                    <span className="enq-row-top">
+                      <strong>{row.name}</strong>
+                      {row.company && <span className="enq-row-co">{row.company}</span>}
+                      <time dateTime={row.createdAt.toISOString()}>{age(row.createdAt, now)}</time>
                     </span>
-                    <span className="enq-meta">
-                      <span className="enq-status" data-status={e.status}>
-                        {STATUS_LABEL[e.status]}
+                    {(row.needs.length > 0 || row.budget) && (
+                      <span className="enq-row-tags">
+                        {row.needs.slice(0, 3).map((n) => (
+                          <span key={n}>{n}</span>
+                        ))}
+                        {row.budget && <span className="enq-row-budget">{row.budget}</span>}
                       </span>
-                      <time dateTime={e.createdAt.toISOString()} title={e.createdAt.toLocaleString("en-GB")}>
-                        {age(e.createdAt, now)}
-                      </time>
-                    </span>
-                  </summary>
+                    )}
+                    <span className="enq-row-msg">{row.message}</span>
+                    {row.category === "LEAD" && row.status !== "NEW" && (
+                      <span className="enq-row-status" data-status={row.status}>
+                        {STATUS_LABEL[row.status]}
+                      </span>
+                    )}
+                    {late && <span className="enq-row-late">Waiting over a day</span>}
+                    <span className="adm-sr-only">{!row.readAt ? ", unread" : ""}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
 
-                  <div className="enq-body">
-                    <dl className="enq-facts">
-                      <div>
-                        <dt>Email</dt>
-                        <dd>
-                          <a href={`mailto:${e.email}`}>{e.email}</a>
-                        </dd>
-                      </div>
-                      {e.needs.length > 0 && (
-                        <div>
-                          <dt>Needs</dt>
-                          <dd>{e.needs.join(", ")}</dd>
-                        </div>
-                      )}
-                      {e.budget && (
-                        <div>
-                          <dt>Budget</dt>
-                          <dd>{e.budget}</dd>
-                        </div>
-                      )}
-                      {e.timeline && (
-                        <div>
-                          <dt>Timeline</dt>
-                          <dd>{e.timeline}</dd>
-                        </div>
-                      )}
-                      <div>
-                        <dt>From</dt>
-                        <dd>{e.source === "/start" ? "Start a project form" : "Home page contact form"}</dd>
-                      </div>
-                      {e.heldReason && (
-                        <div>
-                          <dt>Held because</dt>
-                          <dd>{e.heldReason}</dd>
-                        </div>
-                      )}
-                    </dl>
-                    <p className="enq-message">{e.message}</p>
+          {e && (
+            <article className="enq-read" id={`e-${e.id}`} aria-labelledby="enq-read-name">
+              <Link className="enq-back" href={href({})} scroll={false}>
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M10 3 5 8l5 5" />
+                </svg>
+                All {TABS[tab].label.toLowerCase()}
+              </Link>
 
-                    <div className="enq-actions">
-                      {e.category === "LEAD" && (
-                        <a className="admin-primary-button" href={replyHref(e)}>
-                          Reply by email
-                        </a>
-                      )}
-                      {e.category === "LEAD" && (
-                        <div className="enq-status-set" role="group" aria-label="Set status">
-                          {(["REPLIED", "WON", "NOT_A_FIT", "ARCHIVED"] as const).map((s) => (
-                            <form key={s} action={setEnquiryStatus.bind(null, e.id, s)}>
-                              <button type="submit" aria-pressed={e.status === s}>
-                                {s === "ARCHIVED" ? "Archive" : STATUS_LABEL[s]}
-                              </button>
-                            </form>
-                          ))}
-                          {e.status !== "NEW" && (
-                            <form action={setEnquiryStatus.bind(null, e.id, "NEW")}>
-                              <button type="submit">Back to new</button>
-                            </form>
-                          )}
-                        </div>
-                      )}
-                      <form action={setEnquiryCategory.bind(null, e.id, e.category === "LEAD" ? "PITCH" : "LEAD")}>
-                        <button className="admin-secondary-button" type="submit">
-                          {e.category === "LEAD" ? "Move to Pitches" : "This is a real lead"}
-                        </button>
-                      </form>
-                    </div>
+              <header className="enq-read-head">
+                <span className="enq-avatar" aria-hidden="true">
+                  {initials(e.name)}
+                </span>
+                <div>
+                  <h2 id="enq-read-name">{e.name}</h2>
+                  <p>
+                    {e.company && <span>{e.company} · </span>}
+                    <a href={`mailto:${e.email}`}>{e.email}</a>
+                    <CopyEmail email={e.email} />
+                  </p>
+                </div>
+                <p className="enq-read-when">
+                  <time dateTime={e.createdAt.toISOString()}>{received(e.createdAt)}</time>
+                  <span>{ageLong(e.createdAt, now)}</span>
+                </p>
+              </header>
 
-                    <form className="enq-notes" action={saveEnquiryNotes}>
-                      <input type="hidden" name="id" value={e.id} />
-                      <label htmlFor={`notes-${e.id}`}>Private notes</label>
-                      <textarea id={`notes-${e.id}`} name="notes" rows={2} defaultValue={e.notes ?? ""} placeholder="Call booked for Friday, sent the proposal…" />
-                      <button className="admin-secondary-button" type="submit">
-                        Save notes
-                      </button>
-                    </form>
-                  </div>
-                </details>
-              </li>
-            );
-          })}
-        </ul>
+              {e.heldReason && (
+                <p className="enq-held">
+                  <b>Held by the spam checks:</b> {e.heldReason}. If it&apos;s a real person, move it to your leads.
+                </p>
+              )}
+
+              <dl className="enq-glance">
+                <div className="enq-glance-needs">
+                  <dt>Needs</dt>
+                  <dd>
+                    {e.needs.length ? (
+                      e.needs.map((n) => (
+                        <span key={n} className="enq-chip">
+                          {n}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="enq-none">Not said</span>
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Budget</dt>
+                  <dd>{e.budget ?? <span className="enq-none">Not said</span>}</dd>
+                </div>
+                <div>
+                  <dt>Timeline</dt>
+                  <dd>{e.timeline ?? <span className="enq-none">Not said</span>}</dd>
+                </div>
+                <div>
+                  <dt>Came from</dt>
+                  <dd>{e.source === "/start" ? "Start a project" : "Home page form"}</dd>
+                </div>
+              </dl>
+
+              <section className="enq-letter" aria-label="Their message">
+                <p>{e.message}</p>
+              </section>
+
+              <div className="enq-bar">
+                {e.category === "LEAD" && (
+                  <a className="admin-primary-button enq-reply" href={replyHref(e)}>
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M6.5 4 2.5 8l4 4M3 8h6.5a4 4 0 0 1 4 4v.5" />
+                    </svg>
+                    Reply by email
+                  </a>
+                )}
+                {e.category === "LEAD" && <EnquiryStatus id={e.id} status={e.status} />}
+                <EnquiryMove id={e.id} category={e.category} />
+              </div>
+              {e.repliedAt && <p className="enq-replied">Replied {received(e.repliedAt)}</p>}
+
+              <EnquiryNotes key={e.id} id={e.id} notes={e.notes ?? ""} />
+            </article>
+          )}
+        </div>
       )}
-      {sp.open && <OpenMarker id={sp.open} />}
+      {e && !e.readAt && <OpenMarker id={e.id} />}
     </main>
   );
 }
