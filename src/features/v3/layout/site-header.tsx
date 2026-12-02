@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Logomark, Wordmark } from "./logo";
 
 const nav = [
-  { label: "Work", href: "/#work" },
+  { label: "Work", href: "/projects" },
   { label: "What we build", href: "/#build" },
   { label: "How we work", href: "/#process" },
   { label: "Founder", href: "/founder" },
@@ -26,7 +26,7 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <Link className="btn btn-nav" href="/#start">
+        <Link className="btn btn-nav" href="/start">
           Start a project
         </Link>
         <details className="nav-menu">

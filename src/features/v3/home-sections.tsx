@@ -267,8 +267,11 @@ export function HomeSections({ proof, email, bookingUrl }: { proof: ProofRow[]; 
               with questions and the next steps.
             </p>
             <div className="start-actions">
-              <a className="btn btn-primary" href={`mailto:${email}?subject=New%20project`}>
-                Email {email} <Arrow />
+              <Link className="btn btn-primary" href="/start">
+                Start a project <Arrow />
+              </Link>
+              <a className="btn btn-ghost" href={`mailto:${email}?subject=New%20project`}>
+                Email {email}
               </a>
               {bookingUrl && (
                 <a className="btn btn-ghost" href={bookingUrl} rel="noopener" target="_blank">

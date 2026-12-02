@@ -55,9 +55,9 @@ export function TurnSection() {
               ))}
             </ol>
             <div className="turn-actions">
-              <a className="btn btn-primary" href="#start">
+              <Link className="btn btn-primary" href="/start">
                 Start a project <Arrow />
-              </a>
+              </Link>
               <a className="btn btn-ghost" href="#work">
                 See the work
               </a>
