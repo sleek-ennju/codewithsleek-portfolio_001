@@ -38,8 +38,10 @@ export const VIEWBOX = [
 export const WINDOW_IDS = ["6", "2", "7", "1"] as const;
 export const FRAGMENT_IDS = ["3", "4", "5", "7a", "7b"] as const;
 
-/** the cyan variant of the mark, used on navy (brand skill: logo-full-cyan) */
-export const LIT = { hot: "#19C6FF", base: "#0684FF" };
+/** the lit mark: the logo's own gradient, the default on light grounds (#0050D4 at the light, navy elsewhere) */
+export const LIT = { hot: "#0050D4", base: "#08054F" };
+/** the beam: electric blue along the tail, azure at the head */
+export const BEAM = { tail: "#004FD1", head: "#0684FF", glow: "#19C6FF" };
 
 // ── scalar helpers ───────────────────────────────────────────────────────────
 export const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -105,7 +107,7 @@ export function poseFor(piece: Piece, i: number, a: number, kick = 0): Pose {
     rx: 0.32 * sx * k,
     ry: 0.48 * sy * k,
     rz: 0.3 * sz * k + kick,
-    opacity: 0.5 + 0.5 * e,
+    opacity: 0.85 + 0.15 * e,
   };
 }
 

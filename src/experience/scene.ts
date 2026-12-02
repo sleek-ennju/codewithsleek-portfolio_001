@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
-import { BOX, CENTER, LIT, MARK, gradientAt, headAt, poseFor, smoothstep } from "./mark";
+import { BEAM, BOX, CENTER, LIT, MARK, gradientAt, headAt, poseFor, smoothstep } from "./mark";
 import { F, type SceneApi, type SceneOpts } from "./protocol";
 
 /**
@@ -73,18 +73,19 @@ export async function createScene(canvas: HTMLCanvasElement | OffscreenCanvas, o
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = 0.4;
   pmrem.dispose();
   await breathe();
 
   const camera = new THREE.PerspectiveCamera(FOV, o.width / o.height, 0.1, 100);
   camera.position.z = CAM_Z;
 
-  // the mark is lit from the top-right, like its own gradient
-  const key = new THREE.DirectionalLight("#cfeaff", 1.4);
+  // on paper: a soft daylight key from the top-right (where the logo's gradient is lit) and a cool fill
+  const key = new THREE.DirectionalLight("#ffffff", 1.05);
   key.position.set(4, 5, 6);
-  const fill = new THREE.DirectionalLight("#3d5bff", 0.5);
+  const fill = new THREE.DirectionalLight("#b9cbff", 0.7);
   fill.position.set(-5, -2, 3);
+  scene.add(new THREE.HemisphereLight("#ffffff", "#a9b8d4", 0.45));
   scene.add(key, fill);
 
   const root = new THREE.Group();
@@ -119,12 +120,13 @@ export async function createScene(canvas: HTMLCanvasElement | OffscreenCanvas, o
     geo.setAttribute("gcol", new THREE.BufferAttribute(col, 3));
 
     const lit = { value: 0 };
+    // unlit: porcelain on paper; lit: the logo's own gradient (emissive, so the hand-off matches the SVG)
     const mat = new THREE.MeshPhysicalMaterial({
-      color: "#141c78",
-      roughness: 0.32,
-      metalness: 0.15,
-      clearcoat: o.lite ? 0 : 1,
-      clearcoatRoughness: 0.18,
+      color: "#cfd9ec",
+      roughness: 0.3,
+      metalness: 0,
+      clearcoat: o.lite ? 0 : 0.8,
+      clearcoatRoughness: 0.22,
       transparent: true,
     });
     mat.onBeforeCompile = (sh) => {
@@ -134,7 +136,7 @@ export async function createScene(canvas: HTMLCanvasElement | OffscreenCanvas, o
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGcol = gcol;");
       sh.fragmentShader = sh.fragmentShader
         .replace("#include <common>", "#include <common>\nuniform float uLit;\nvarying vec3 vGcol;")
-        .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= (1.0 - 0.94 * uLit);")
+        .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= (1.0 - uLit);")
         .replace(
           "#include <emissivemap_fragment>",
           "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGcol * uLit;",
@@ -152,14 +154,14 @@ export async function createScene(canvas: HTMLCanvasElement | OffscreenCanvas, o
   const beamU = {
     uHead: { value: 0 },
     uAlpha: { value: 1 },
-    uHot: { value: hot.clone() },
-    uBase: { value: base.clone() },
+    uHot: { value: new THREE.Color(BEAM.head) },
+    uBase: { value: new THREE.Color(BEAM.tail) },
   };
+  // normal blending: additive light disappears on a white page
   const beamMat = new THREE.ShaderMaterial({
     uniforms: beamU,
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */ `
       varying float vU;
       void main() { vU = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
@@ -179,15 +181,14 @@ export async function createScene(canvas: HTMLCanvasElement | OffscreenCanvas, o
 
   const headMat = new THREE.SpriteMaterial({
     map: glowTexture(),
-    color: hot,
-    blending: THREE.AdditiveBlending,
+    color: new THREE.Color(BEAM.head),
     depthWrite: false,
     transparent: true,
   });
   const head = new THREE.Sprite(headMat);
   head.scale.setScalar(0.075);
   root.add(head);
-  const headLight = new THREE.PointLight(LIT.hot, 0, 0, 1.2);
+  const headLight = new THREE.PointLight(BEAM.glow, 0, 0, 1.2);
   root.add(headLight);
 
   await renderer.compileAsync(scene, camera);
@@ -211,6 +212,10 @@ export async function createScene(canvas: HTMLCanvasElement | OffscreenCanvas, o
         mesh.rotation.set(p.rx, p.ry, -p.rz);
         mat.opacity = p.opacity;
         lit.value = smoothstep(0.72, 1, a);
+        // lit pieces show the logo's own colours: reflections of the white room fade out as they light
+        mat.envMapIntensity = 1 - lit.value;
+        mat.specularIntensity = 1 - lit.value;
+        if (!o.lite) mat.clearcoat = Math.max(0.01, 0.8 * (1 - lit.value));
       });
 
       const draw = st[F.draw];

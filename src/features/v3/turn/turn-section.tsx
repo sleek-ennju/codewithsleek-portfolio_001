@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 
 import { BOX, MARK } from "@/experience/mark";
 import { turns, windows, type Shot } from "../content";
+import { Arrow } from "../ui/arrow";
 import { MarkSvg } from "./mark-svg";
 import { TurnController } from "./turn-controller";
 
@@ -55,7 +56,7 @@ export function TurnSection() {
             </ol>
             <div className="turn-actions">
               <a className="btn btn-primary" href="#start">
-                Start a project
+                Start a project <Arrow />
               </a>
               <a className="btn btn-ghost" href="#work">
                 See the work
@@ -75,7 +76,7 @@ export function TurnSection() {
           <div className="turn-work-head">
             <h2>Every piece is real work.</h2>
             <Link className="link-arrow" href="/projects">
-              All case studies <span aria-hidden="true">→</span>
+              All case studies <Arrow />
             </Link>
           </div>
           <ul className="turn-grid">

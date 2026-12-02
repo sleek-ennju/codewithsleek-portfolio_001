@@ -1,4 +1,4 @@
-import { BOX, LIT, MARK, VIEWBOX, beamPath, poseFor, type Piece, type Pose } from "@/experience/mark";
+import { BEAM, BOX, LIT, MARK, VIEWBOX, beamPath, poseFor, type Piece, type Pose } from "@/experience/mark";
 
 /** SVG transform for a pose: translate, then rotate and squash about the piece's centroid (fake depth). */
 export function svgTransform(piece: Piece, p: Pose) {
@@ -37,8 +37,8 @@ export function MarkSvg() {
         </radialGradient>
         <radialGradient id="mk-head">
           <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.35" stopColor={LIT.hot} stopOpacity="0.9" />
-          <stop offset="1" stopColor={LIT.hot} stopOpacity="0" />
+          <stop offset="0.3" stopColor={BEAM.head} stopOpacity="0.85" />
+          <stop offset="1" stopColor={BEAM.glow} stopOpacity="0" />
         </radialGradient>
       </defs>
       <path className="mk-beam-glow" d={d} pathLength={1} />

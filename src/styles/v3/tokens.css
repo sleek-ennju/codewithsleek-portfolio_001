@@ -1,30 +1,40 @@
-/* CodeWithSleek v3 tokens. Source: docs/v3/BRAND_DOSSIER.md (palette, named pairs, ratio 60/20/12/6/2). */
+/* CodeWithSleek v3 tokens: light-first (Emmanuel, 2 Dec 2026: "v2's colour distribution").
+   Paper is the default; graphite is one chapter; electric blue is one chapter. docs/v3/BRAND_DOSSIER.md */
 .v3 {
-  --navy: #08054f;
-  --royal: #042a90;
-  --electric: #004fd1;
-  --cyan: #19c6ff;
-  --azure: #0684ff;
+  /* paper world */
+  --paper: #fbfbfc;
+  --mist: #f2f4f8;
+  --line: #e5e7ec;
+  --line-strong: #d3d7e0;
   --ink: #0b0f1a;
-  --cloud: #f5f7fc;
-  --green: #3ddc97;
+  --ink-2: #464c5a; /* 8.6:1 on paper */
+  --ink-3: #646b7a; /* 5.3:1 on paper */
 
-  /* text on navy: secondary tints come from the navy, never neutral grey (all ≥ 4.5:1 on navy) */
-  --text: var(--cloud);
-  --text-2: color-mix(in oklab, var(--cloud) 78%, var(--navy));
-  --text-3: color-mix(in oklab, var(--cloud) 62%, var(--navy));
-  --line: color-mix(in oklab, var(--cloud) 13%, transparent);
-  --line-strong: color-mix(in oklab, var(--cloud) 24%, transparent);
-  --surface: color-mix(in oklab, var(--royal) 34%, var(--navy));
-  --surface-2: color-mix(in oklab, var(--royal) 55%, var(--navy));
+  /* brand */
+  --blue: #004fd1; /* 6.4:1 on paper: links, emphasis, the beam */
+  --blue-deep: #042a90;
+  --navy: #08054f;
+  --azure: #0684ff;
+  --cyan: #19c6ff; /* light only, never text on paper */
+  --green-ink: #0f7a4e; /* passed scores on paper */
+  --green: #3ddc97; /* passed scores on dark or blue */
 
-  --font: var(--font-poppins), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* graphite chapter */
+  --graphite: #0e1014;
+  --graphite-2: #171a21;
+  --graphite-line: #262a33;
+  --on-dark: #f5f7fc;
+  --on-dark-2: #a9afbd; /* 8.1:1 on graphite */
+
+  --font: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mark: var(--font-poppins), var(--font);
   --nav-h: 4.5rem;
   --wrap: min(92vw, 80rem);
-  --radius: 0.875rem;
-  --radius-lg: 1.375rem;
+  --radius: 1rem;
+  --radius-lg: 1.75rem;
+  --shadow-1: 0 1px 2px rgb(11 15 26 / 0.06), 0 8px 24px -12px rgb(11 15 26 / 0.12);
+  --shadow-2: 0 2px 6px rgb(11 15 26 / 0.06), 0 30px 60px -28px rgb(8 5 79 / 0.28);
 
-  /* motion: one curve family, short and decisive */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-1: 160ms;

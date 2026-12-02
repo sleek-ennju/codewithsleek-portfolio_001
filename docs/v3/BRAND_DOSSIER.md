@@ -142,13 +142,28 @@ never neutral grey. Measure every tint before use.
    "Get a free audit", which the brand voice now says not to offer publicly.
 6. Pull the remaining Drive folders (`JPEGs`, `PNGs`, `THE SLEEK ONE BRAND`)?
 
+## Revision, 2 December 2026: light-first
+
+Emmanuel rejected the navy-everywhere build ("the background colour everywhere gives me the ick", heavy type felt
+dated) and pointed at v2's colour distribution. The 3D moment stays. What changed:
+
+- **Paper is the default** (`#FBFBFC`, mist `#F2F4F8`, ink `#0B0F1A`, secondary ink `#464C5A` 8.6:1 and `#646B7A` 5.3:1).
+- **One graphite chapter** (`#0E1014`: what we build + how we work) and **one electric-blue chapter** (the
+  PageSpeed ledger). Chapters are rounded sheets inset from the page edge. Footer graphite.
+- **Type: Geist** at 500 for headings (tracking −0.04em), 400 for body. Poppins only in the wordmark.
+- **The 3D mark on paper:** unlit pieces are frosted porcelain (`#CFD9EC`); lit pieces take the logo's own
+  gradient (`#0050D4` → `#08054F`), reflections fading out so the lit mark matches the SVG exactly; the beam is
+  Electric Blue → Azure with normal blending (additive light vanishes on white).
+- Ratio now: **Paper 60 / Graphite 15 / Ink text 12 / Electric Blue 10 / Cyan 1** (cyan only as light).
+
 ## Locked decisions
 
 | # | Decision | Source | Date |
 | --- | --- | --- | --- |
 | L1 | The mark's 7 pieces from `brand/logo/pieces/` are the hero object's geometry (exact coordinates, never redrawn) | Drive kit | 2 Dec 2026 |
-| L2 | Poppins is the type family | Brand skill | 2 Dec 2026 |
+| L2 | ~~Poppins is the type family~~ → **Geist** for the site, Poppins for the wordmark only | Emmanuel's feedback | 2 Dec 2026 (revised) |
 | L3 | Cyan is light only; never on light surfaces | Contrast: 1.85 on Cloud | 2 Dec 2026 |
 | L4 | Electric Blue never carries text on Navy | Contrast: 2.65 | 2 Dec 2026 |
 | L5 | No invented results, logos or testimonials; scores are dated with a source | Brand skill | 2 Dec 2026 |
-| L6 | Narrative device: **"the turn"**, the line that turns attention into customers (pending Emmanuel's yes on the signature moment) | This dossier | proposed |
+| L6 | Narrative device: **"the turn"**, the line that turns attention into customers | Emmanuel locked A + C | 2 Dec 2026 |
+| L7 | **Light-first**: paper default, one graphite chapter, one electric-blue chapter | Emmanuel's feedback | 2 Dec 2026 |

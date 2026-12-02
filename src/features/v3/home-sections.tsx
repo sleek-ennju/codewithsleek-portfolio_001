@@ -1,7 +1,7 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
 
-import { moreWork, process, systems } from "./content";
+import { moreWork, process } from "./content";
+import { Arrow, Tick } from "./ui/arrow";
 
 export type ProofRow = {
   id: string;
@@ -18,47 +18,49 @@ export type ProofRow = {
 const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { month: "short", year: "numeric" });
 
 function Score({ value, label }: { value: number | null; label: string }) {
-  if (value === null) return null;
+  if (value === null)
+    return (
+      <td className="ledger-score" data-label={label}>
+        –
+      </td>
+    );
   return (
-    <div className="score" data-good={value >= 90 ? "" : undefined} style={{ "--v": value } as CSSProperties}>
-      <dt>{label}</dt>
-      <dd>{value}</dd>
-    </div>
+    <td className="ledger-score" data-label={label} data-pass={value >= 90 ? "" : undefined}>
+      {value}
+    </td>
   );
 }
 
 export function HomeSections({ proof, email, bookingUrl }: { proof: ProofRow[]; email: string; bookingUrl: string | null }) {
   return (
     <>
-      <section className="sec more" aria-labelledby="more-title">
+      {/* ── more work: an index, not a card row ── */}
+      <section className="sec index" aria-labelledby="index-title">
         <div className="wrap">
           <div className="sec-head">
-            <h2 id="more-title">More we have shipped</h2>
+            <h2 id="index-title">More we have shipped</h2>
             <Link className="link-arrow" href="/projects">
-              All case studies <span aria-hidden="true">→</span>
+              All case studies <Arrow />
             </Link>
           </div>
-          <ul className="more-grid">
+          <ul className="index-list">
             {moreWork.map((p) => (
               <li key={p.slug}>
-                <Link className="more-card" href={`/projects/${p.slug}`}>
+                <Link className="index-row" href={`/projects/${p.slug}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- pre-generated WebP variants */}
                   <img
+                    className="index-thumb"
                     src={`${p.image.base}-480.webp`}
-                    srcSet={p.image.widths.map((w) => `${p.image.base}-${w}.webp ${w}w`).join(", ")}
-                    sizes="(max-width: 760px) 92vw, 30vw"
                     width={p.image.w}
                     height={p.image.h}
                     alt=""
                     loading="lazy"
                     decoding="async"
                   />
-                  <span className="more-card-text">
-                    <strong>{p.title}</strong>
-                    <span>
-                      {p.kind} · {p.year}
-                    </span>
-                  </span>
+                  <strong>{p.title}</strong>
+                  <span className="index-kind">{p.kind}</span>
+                  <span className="index-year">{p.year}</span>
+                  <Arrow className="index-go" />
                 </Link>
               </li>
             ))}
@@ -66,7 +68,8 @@ export function HomeSections({ proof, email, bookingUrl }: { proof: ProofRow[]; 
         </div>
       </section>
 
-      <section className="sec build" id="build" aria-labelledby="build-title">
+      {/* ── the graphite chapter: what we build, how we work ── */}
+      <section className="sheet on-dark" id="build" aria-labelledby="build-title">
         <div className="wrap">
           <div className="sec-head">
             <h2 id="build-title">
@@ -77,82 +80,152 @@ export function HomeSections({ proof, email, bookingUrl }: { proof: ProofRow[]; 
               customers and save time, on the same foundation, on accounts you own.
             </p>
           </div>
-          <ol className="build-list">
-            {systems.map((s) => (
-              <li key={s.n}>
-                <span className="build-n">{s.n}</span>
-                <div>
+
+          <div className="bento">
+            <article className="tile tile-site">
+              <div className="tile-copy">
+                <h3>Websites</h3>
+                <p>A site that looks like nothing else in your category, built around one moment people remember.</p>
+              </div>
+              <figure className="mini-browser" aria-hidden="true">
+                <div className="mini-bar">
+                  <i />
+                  <i />
+                  <i />
+                  <span>nwokedilegal.com</span>
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element -- pre-generated WebP variants */}
+                <img src="/img/work/nwokedi-desktop-800.webp" width={1440} height={1000} alt="" loading="lazy" decoding="async" />
+              </figure>
+              <p className="tile-chip">Our budget on every page: 90+ on phones in Google PageSpeed</p>
+            </article>
+
+            <article className="tile tile-pay">
+              <div className="tile-copy">
+                <h3>Stores and payments</h3>
+                <p>Sell products, downloads or bookings, safely.</p>
+              </div>
+              <div className="mini-card" aria-label="Example of an order check">
+                <span className="mini-tag">Example</span>
+                <strong className="mini-title">Order CWS-1042</strong>
+                <ul className="mini-checks">
+                  <li>
+                    <Tick /> Payment verified with the provider
+                  </li>
+                  <li>
+                    <Tick /> Amount and currency match
+                  </li>
+                  <li>
+                    <Tick /> Download link sent
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <article className="tile tile-admin">
+              <div className="tile-copy">
+                <h3>Your private admin</h3>
+                <p>A workspace that feels like yours when you log in.</p>
+              </div>
+              <div className="mini-card" aria-label="Example of an admin overview">
+                <span className="mini-tag">Example</span>
+                <strong className="mini-title">Needs your attention</strong>
+                <ul className="mini-rows">
+                  <li>
+                    New enquiries <b>3</b>
+                  </li>
+                  <li>
+                    Orders to check <b>1</b>
+                  </li>
+                  <li>
+                    Reviews waiting <b>2</b>
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <article className="tile tile-flow">
+              <div className="tile-copy">
+                <h3>Automation and custom software</h3>
+                <p>The follow-ups, reminders and tools that save you hours every week.</p>
+              </div>
+              <ol className="mini-flow" aria-label="Example of an automated follow-up">
+                <li>New enquiry</li>
+                <li>Saved to your CRM</li>
+                <li>Reply drafted for you</li>
+                <li>Follow-up in 2 days</li>
+              </ol>
+            </article>
+          </div>
+
+          <div className="process" id="process">
+            <div className="sec-head">
+              <h2>How we work</h2>
+              <p>The same five stages on every project, so nothing about your build is a surprise.</p>
+            </div>
+            <ol className="process-list">
+              {process.map((s) => (
+                <li key={s.n}>
+                  <span className="process-n">{s.n}</span>
                   <h3>{s.title}</h3>
                   <p>{s.line}</p>
-                </div>
-                <ul>
-                  {s.detail.map((d) => (
-                    <li key={d}>{d}</li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="sec process" id="process" aria-labelledby="process-title">
-        <div className="wrap">
-          <div className="sec-head">
-            <h2 id="process-title">How we work</h2>
-            <p>The same five stages on every project, so nothing about your build is a surprise.</p>
+                </li>
+              ))}
+            </ol>
           </div>
-          <ol className="process-list">
-            {process.map((s) => (
-              <li key={s.n}>
-                <span className="process-n">{s.n}</span>
-                <h3>{s.title}</h3>
-                <p>{s.line}</p>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 
+      {/* ── the electric-blue chapter: the evidence ── */}
       {proof.length > 0 && (
-        <section className="sec proof" id="proof" aria-labelledby="proof-title">
+        <section className="sheet on-blue proof" id="proof" aria-labelledby="proof-title">
           <div className="wrap">
             <div className="sec-head">
               <h2 id="proof-title">Measured, not guessed.</h2>
               <p>
-                Every site we ship is tested with Google PageSpeed. Each result below is dated and labelled by device, so
-                you can check it yourself.
+                Every site we ship is tested with Google PageSpeed. Each result is dated and labelled by device, so you can
+                check it yourself.
               </p>
             </div>
-            <ul className="proof-list">
-              {proof.map((a) => (
-                <li key={a.id}>
-                  <div className="proof-meta">
-                    <Link href={`/projects/${a.project.slug}`}>{a.project.title}</Link>
-                    <span>
-                      {a.strategy === "MOBILE" ? "Phone" : "Desktop"}
-                      {a.auditedAt && (
-                        <>
-                          {" · "}
-                          <time dateTime={a.auditedAt.toISOString()}>{fmtDate(a.auditedAt)}</time>
-                        </>
-                      )}
-                    </span>
-                  </div>
-                  <dl className="proof-scores">
-                    <Score value={a.performanceScore} label="Performance" />
-                    <Score value={a.accessibilityScore} label="Accessibility" />
-                    <Score value={a.bestPracticesScore} label="Best practices" />
-                    <Score value={a.seoScore} label="SEO" />
-                  </dl>
-                </li>
-              ))}
-            </ul>
-            <p className="proof-source">Source: Google PageSpeed Insights.</p>
+            <div className="ledger-wrap">
+              <table className="ledger">
+                <caption className="sr-only">Google PageSpeed Insights results for sites we built</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Project</th>
+                    <th scope="col">Device</th>
+                    <th scope="col">Tested</th>
+                    <th scope="col">Performance</th>
+                    <th scope="col">Accessibility</th>
+                    <th scope="col">Best practices</th>
+                    <th scope="col">SEO</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {proof.map((a) => (
+                    <tr key={a.id}>
+                      <th scope="row">
+                        <Link href={`/projects/${a.project.slug}`}>{a.project.title}</Link>
+                      </th>
+                      <td data-label="Device">{a.strategy === "MOBILE" ? "Phone" : "Desktop"}</td>
+                      <td data-label="Tested">
+                        {a.auditedAt ? <time dateTime={a.auditedAt.toISOString()}>{fmtDate(a.auditedAt)}</time> : "–"}
+                      </td>
+                      <Score value={a.performanceScore} label="Performance" />
+                      <Score value={a.accessibilityScore} label="Accessibility" />
+                      <Score value={a.bestPracticesScore} label="Best practices" />
+                      <Score value={a.seoScore} label="SEO" />
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="ledger-note">Source: Google PageSpeed Insights. Scores of 90 and above are marked.</p>
           </div>
         </section>
       )}
 
+      {/* ── founder ── */}
       <section className="sec founder" id="founder" aria-labelledby="founder-title">
         <div className="wrap founder-grid">
           <figure className="founder-photo">
@@ -176,30 +249,33 @@ export function HomeSections({ proof, email, bookingUrl }: { proof: ProofRow[]; 
             </p>
             <p>Proper engineering underneath, and plain English in every conversation about it.</p>
             <Link className="link-arrow" href="/founder">
-              Meet Emmanuel <span aria-hidden="true">→</span>
+              Meet Emmanuel <Arrow />
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="sec start" id="start" aria-labelledby="start-title">
+      {/* ── start ── */}
+      <section className="sheet on-mist start" id="start" aria-labelledby="start-title">
         <div className="wrap start-inner">
           <h2 id="start-title">
             Tell us what you want <em>built.</em>
           </h2>
-          <p>
-            A sentence or two about your business and what you need is enough. We usually reply within two working days
-            with questions and the next steps.
-          </p>
-          <div className="start-actions">
-            <a className="btn btn-primary" href={`mailto:${email}?subject=New%20project`}>
-              Email {email}
-            </a>
-            {bookingUrl && (
-              <a className="btn btn-ghost" href={bookingUrl} rel="noopener" target="_blank">
-                Book a call
+          <div className="start-side">
+            <p>
+              A sentence or two about your business and what you need is enough. We usually reply within two working days
+              with questions and the next steps.
+            </p>
+            <div className="start-actions">
+              <a className="btn btn-primary" href={`mailto:${email}?subject=New%20project`}>
+                Email {email} <Arrow />
               </a>
-            )}
+              {bookingUrl && (
+                <a className="btn btn-ghost" href={bookingUrl} rel="noopener" target="_blank">
+                  Book a call
+                </a>
+              )}
+            </div>
           </div>
         </div>
       </section>

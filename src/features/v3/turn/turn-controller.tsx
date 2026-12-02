@@ -50,7 +50,7 @@ async function startRenderer(canvas: HTMLCanvasElement, opts: SceneOpts): Promis
 }
 
 const TILT = (6 * Math.PI) / 180;
-const CARD_RADIUS = 14;
+const cardRadius = () => (innerWidth <= 760 ? 16 : 28);
 
 /**
  * Drives The Turn. Reads the section's scroll progress p in one rAF loop (native scroll; Lenis only smooths
@@ -233,7 +233,9 @@ export function TurnController() {
       put(root, "--payoff", String(smoothstep(0.9, 1, h)));
       put(root, "--cue", String(1 - range(0.0, 0.06, h)));
       put(root, "--hero-out", String(range(0, 0.08, w)));
-      put(root, "--work-in", String(range(0.06, 0.16, w)));
+      // on phones the mark sits where the heading goes, so the heading waits for the windows to leave
+      const narrow = stageW <= 760;
+      put(root, "--work-in", String(narrow ? range(0.55, 0.7, w) : range(0.06, 0.16, w)));
       // the three turns sit on corners B1, B2, B5 (cornerT starts at B1)
       [1, 2, 5].forEach((ci, k) => {
         const reached = smoothstep(MARK.beam.cornerT[ci - 1] - 0.03, MARK.beam.cornerT[ci - 1] + 0.02, draw);
@@ -260,7 +262,7 @@ export function TurnController() {
         put(card, "transform", `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`);
         put(card, "width", `${width.toFixed(1)}px`);
         put(card, "height", `${height.toFixed(1)}px`);
-        put(card, "clip-path", morphPolygon(piece.poly64, roundedRect64(width, height, CARD_RADIUS), k, width, height));
+        put(card, "clip-path", morphPolygon(piece.poly64, roundedRect64(width, height, cardRadius()), k, width, height));
         put(card, "--img", imgIn.toFixed(3));
         put(card, "--label", labelIn.toFixed(3));
         put(card, "opacity", w > 0.001 ? "1" : "0");

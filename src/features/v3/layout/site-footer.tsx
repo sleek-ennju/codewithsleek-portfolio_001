@@ -14,7 +14,7 @@ export function SiteFooter({
       <div className="wrap foot-inner">
         <div className="foot-brand">
           <Link className="nav-brand" href="/" aria-label="CodeWithSleek, home">
-            <Logomark className="nav-mark" id="lm-foot" />
+            <Logomark className="nav-mark" id="lm-foot" tone="white" />
             <Wordmark />
           </Link>
           <p>We build the websites and digital systems that turn attention into customers. Measured, not guessed.</p>

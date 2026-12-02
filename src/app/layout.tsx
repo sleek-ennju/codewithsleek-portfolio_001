@@ -5,16 +5,16 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import { siteConfig } from "@/config/site";
 
-// v3 type: Poppins only (docs/v3/BRAND_DOSSIER.md, L2)
+// Geist carries the whole site (headings at 500, body at 400): Emmanuel preferred v2's lighter type to heavy
+// Poppins (2 Dec 2026). Poppins stays for the wordmark only, so it is never preloaded.
+const geistSans = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
 const poppins = Poppins({
   variable: "--font-poppins",
   subsets: ["latin"],
-  weight: ["400", "600", "800"],
+  weight: ["400", "800"],
   display: "swap",
+  preload: false,
 });
-
-// v2 faces, still used by the admin and the pages not yet rebuilt; never preloaded on v3 pages
-const geistSans = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap", preload: false });
 const geistMono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"], display: "swap", preload: false });
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   robots: process.env.SITE_NOINDEX === "1" ? { index: false, follow: false } : { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: "#08054F", colorScheme: "dark light" };
+export const viewport: Viewport = { themeColor: "#FBFBFC", colorScheme: "light" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
