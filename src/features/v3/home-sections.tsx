@@ -15,6 +15,9 @@ export type ProofRow = {
   project: { title: string; slug: string };
 };
 
+/** The step a child plays at, for the sequenced reveals in alive.css. */
+const step = (i: number) => ({ "--s": i }) as React.CSSProperties;
+
 const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { month: "short", year: "numeric" });
 
 function Score({ value, label }: { value: number | null; label: string }) {
@@ -82,7 +85,7 @@ export function HomeSections({ proof, email, bookingUrl }: { proof: ProofRow[]; 
           </div>
 
           <div className="bento">
-            <article className="tile tile-site">
+            <article className="tile tile-site" data-glow-scope="" data-glow="">
               <div className="tile-copy">
                 <h3>Websites</h3>
                 <p>A site that looks like nothing else in your category, built around one moment people remember.</p>
@@ -97,10 +100,12 @@ export function HomeSections({ proof, email, bookingUrl }: { proof: ProofRow[]; 
                 {/* eslint-disable-next-line @next/next/no-img-element -- pre-generated WebP variants */}
                 <img src="/img/work/nwokedi-desktop-800.webp" width={1440} height={1000} alt="" loading="lazy" decoding="async" />
               </figure>
-              <p className="tile-chip">Our budget on every page: 90+ on phones in Google PageSpeed</p>
+              <p className="tile-chip">
+                <span className="live-dot" aria-hidden="true" />
+                Our budget on every page: 90+ on phones in Google PageSpeed</p>
             </article>
 
-            <article className="tile tile-pay">
+            <article className="tile tile-pay" data-glow-scope="" data-glow="">
               <div className="tile-copy">
                 <h3>Stores and payments</h3>
                 <p>Sell products, downloads or bookings, safely.</p>
@@ -109,20 +114,20 @@ export function HomeSections({ proof, email, bookingUrl }: { proof: ProofRow[]; 
                 <span className="mini-tag">Example</span>
                 <strong className="mini-title">Order CWS-1042</strong>
                 <ul className="mini-checks">
-                  <li>
+                  <li style={step(0)}>
                     <Tick /> Payment verified with the provider
                   </li>
-                  <li>
+                  <li style={step(1)}>
                     <Tick /> Amount and currency match
                   </li>
-                  <li>
+                  <li style={step(2)}>
                     <Tick /> Download link sent
                   </li>
                 </ul>
               </div>
             </article>
 
-            <article className="tile tile-admin">
+            <article className="tile tile-admin" data-glow-scope="" data-glow="">
               <div className="tile-copy">
                 <h3>Your private admin</h3>
                 <p>A workspace that feels like yours when you log in.</p>
@@ -131,29 +136,29 @@ export function HomeSections({ proof, email, bookingUrl }: { proof: ProofRow[]; 
                 <span className="mini-tag">Example</span>
                 <strong className="mini-title">Needs your attention</strong>
                 <ul className="mini-rows">
-                  <li>
+                  <li style={step(0)}>
                     New enquiries <b>3</b>
                   </li>
-                  <li>
+                  <li style={step(1)}>
                     Orders to check <b>1</b>
                   </li>
-                  <li>
+                  <li style={step(2)}>
                     Reviews waiting <b>2</b>
                   </li>
                 </ul>
               </div>
             </article>
 
-            <article className="tile tile-flow">
+            <article className="tile tile-flow" data-glow-scope="" data-glow="">
               <div className="tile-copy">
                 <h3>Automation and custom software</h3>
                 <p>The follow-ups, reminders and tools that save you hours every week.</p>
               </div>
               <ol className="mini-flow" aria-label="Example of an automated follow-up">
-                <li>New enquiry</li>
-                <li>Saved to your CRM</li>
-                <li>Reply drafted for you</li>
-                <li>Follow-up in 2 days</li>
+                <li style={step(0)}>New enquiry</li>
+                <li style={step(1)}>Saved to your CRM</li>
+                <li style={step(2)}>Reply drafted for you</li>
+                <li style={step(3)}>Follow-up in 2 days</li>
               </ol>
             </article>
           </div>
@@ -164,8 +169,8 @@ export function HomeSections({ proof, email, bookingUrl }: { proof: ProofRow[]; 
               <p>The same five stages on every project, so nothing about your build is a surprise.</p>
             </div>
             <ol className="process-list">
-              {process.map((s) => (
-                <li key={s.n}>
+              {process.map((s, i) => (
+                <li key={s.n} style={step(i)}>
                   <span className="process-n">{s.n}</span>
                   <h3>{s.title}</h3>
                   <p>{s.line}</p>

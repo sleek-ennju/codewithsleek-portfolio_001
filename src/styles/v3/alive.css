@@ -1,0 +1,408 @@
+/* CodeWithSleek v3: the site after The Turn comes alive (Emmanuel, 2 Dec 2026: "they are just static on arrival").
+   Entrances play once and settle; only two things keep moving, both slow and faint: the live dot and the
+   glint along the process line. layout/alive.tsx sets data-reveal (hidden, below the fold) and data-inview.
+   Reduced motion: alive.tsx never tags anything, and the infinite loops sit behind no-preference. */
+
+@property --mx {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: -30%;
+}
+
+/* ── 1. blocks rise in ── */
+.v3 [data-reveal]:not([data-inview]) {
+  opacity: 0;
+  translate: 0 1.75rem;
+}
+.v3 [data-reveal][data-inview] {
+  animation: cws-rise 820ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+@keyframes cws-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.75rem;
+  }
+}
+
+/* the founder photo is wiped up into view, not faded */
+.v3 .founder-photo[data-reveal][data-inview] {
+  animation: cws-wipe 1100ms var(--ease-out) backwards;
+}
+@keyframes cws-wipe {
+  from {
+    clip-path: inset(100% 0 0 0 round var(--radius-lg));
+    translate: 0 1.5rem;
+  }
+  to {
+    clip-path: inset(0 0 0 0 round var(--radius-lg));
+  }
+}
+
+/* "built." gets the beam drawn under it */
+.v3 .start h2 em {
+  position: relative;
+  display: inline-block;
+}
+.v3 .start h2 em::after {
+  content: "";
+  position: absolute;
+  left: 0.04em;
+  right: 0.1em;
+  bottom: 0.02em;
+  height: 0.07em;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
+  transform-origin: left;
+}
+.v3 .start-inner[data-reveal]:not([data-inview]) h2 em::after {
+  scale: 0 1;
+}
+.v3 .start-inner[data-reveal][data-inview] h2 em::after {
+  animation: cws-draw 900ms var(--ease-out) 650ms backwards;
+}
+@keyframes cws-draw {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* ── 2. How we work: the trail lights each stage in turn ── */
+.v3 .process-list {
+  --stage: 620ms;
+  --lead: 250ms;
+}
+.v3 .process-list li::before {
+  z-index: 2;
+  width: 9px;
+  height: 9px;
+  top: -5px;
+  left: -1px;
+  background: var(--azure);
+  box-shadow:
+    0 0 0 4px var(--graphite),
+    0 0 14px 3px rgb(6 132 255 / 0.55);
+}
+/* the lit trail on top of the dim track, one segment per stage */
+.v3 .process-list li::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--azure), color-mix(in oklab, var(--azure) 55%, var(--cyan)));
+  box-shadow: 0 0 10px rgb(6 132 255 / 0.45);
+  transform-origin: left;
+}
+.v3 .process-list li:last-child::after {
+  background: linear-gradient(90deg, var(--azure), rgb(6 132 255 / 0));
+}
+
+/* waiting: dim bulbs, no trail, quiet copy */
+.v3 .process-list[data-reveal]:not([data-inview]) li::before {
+  background: var(--graphite-line);
+  box-shadow: 0 0 0 4px var(--graphite);
+}
+.v3 .process-list[data-reveal]:not([data-inview]) li::after {
+  scale: 0 1;
+}
+.v3 .process-list[data-reveal]:not([data-inview]) li > * {
+  opacity: 0.28;
+}
+
+/* playing: stage s lights at lead + s × stage, then its trail runs to the next bulb */
+.v3 .process-list[data-reveal][data-inview] {
+  animation: none;
+}
+.v3 .process-list[data-inview] li::before {
+  animation: cws-bulb 700ms var(--ease-out) backwards;
+  animation-delay: calc(var(--lead) + var(--s, 0) * var(--stage));
+}
+.v3 .process-list[data-inview] li::after {
+  animation: cws-trail var(--stage) linear backwards;
+  animation-delay: calc(var(--lead) + var(--s, 0) * var(--stage) + 120ms);
+}
+.v3 .process-list[data-inview] li > * {
+  animation: cws-wake 600ms var(--ease-out) backwards;
+  animation-delay: calc(var(--lead) + var(--s, 0) * var(--stage) + 60ms);
+}
+.v3 .process-list[data-inview] li > p {
+  animation-delay: calc(var(--lead) + var(--s, 0) * var(--stage) + 160ms);
+}
+@keyframes cws-bulb {
+  0% {
+    background: var(--graphite-line);
+    box-shadow: 0 0 0 4px var(--graphite);
+    scale: 0.7;
+  }
+  45% {
+    background: #cfe6ff;
+    box-shadow:
+      0 0 0 4px var(--graphite),
+      0 0 0 9px rgb(6 132 255 / 0.25),
+      0 0 26px 8px rgb(6 132 255 / 0.75);
+    scale: 1.45;
+  }
+}
+@keyframes cws-trail {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes cws-wake {
+  from {
+    opacity: 0.28;
+    translate: 0 0.5rem;
+  }
+}
+
+/* settled: a faint glint travels the line now and then (desktop row only) */
+@media (min-width: 1101px) and (prefers-reduced-motion: no-preference) {
+  [data-motion="full"] .v3 .process-list {
+    position: relative;
+  }
+  [data-motion="full"] .v3 .process-list::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    top: -2px;
+    left: 0;
+    width: 7rem;
+    height: 4px;
+    border-radius: 999px;
+    background: radial-gradient(closest-side, rgb(207 230 255 / 0.9), rgb(6 132 255 / 0));
+    opacity: 0;
+    animation: cws-glint 9s var(--ease-in-out) 4.5s infinite;
+    pointer-events: none;
+  }
+}
+@keyframes cws-glint {
+  0% {
+    opacity: 0;
+    translate: -7rem 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 1;
+  }
+  34%,
+  100% {
+    opacity: 0;
+    translate: calc(min(92vw, 80rem) - 1rem) 0;
+  }
+}
+
+/* ── 3. the bento: each example plays its little story once ── */
+.v3 .tile > * {
+  position: relative;
+  z-index: 1;
+}
+/* a soft light that follows the pointer across the tile */
+.v3 .tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(26rem circle at var(--mx, 50%) var(--my, -30%), rgb(6 132 255 / 0.13), transparent 62%);
+  opacity: 0;
+  transition: opacity var(--dur-3) var(--ease-out);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .v3 .tile:hover::after {
+    opacity: 1;
+  }
+  .v3 .tile {
+    transition: box-shadow var(--dur-3) var(--ease-out);
+  }
+  .v3 .tile:hover {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--graphite-line) 60%, var(--azure)),
+      0 30px 60px -40px rgb(6 132 255 / 0.45);
+  }
+}
+
+/* order check: ticks land one by one */
+.v3 .tile[data-inview] .mini-checks li {
+  animation: cws-wake 500ms var(--ease-out) backwards;
+  animation-delay: calc(500ms + var(--s, 0) * 260ms);
+}
+.v3 .tile[data-inview] .mini-checks svg {
+  animation: cws-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: calc(560ms + var(--s, 0) * 260ms);
+}
+/* admin overview: the counts arrive */
+.v3 .tile[data-inview] .mini-rows b {
+  animation: cws-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: calc(560ms + var(--s, 0) * 200ms);
+}
+@keyframes cws-pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+/* the follow-up flow runs left to right, like the process */
+.v3 .mini-flow li::after {
+  transform-origin: left;
+}
+.v3 .tile[data-inview] .mini-flow li {
+  animation: cws-wake 500ms var(--ease-out) backwards;
+  animation-delay: calc(400ms + var(--s, 0) * 420ms);
+}
+.v3 .tile[data-inview] .mini-flow li::before {
+  animation: cws-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: calc(420ms + var(--s, 0) * 420ms);
+}
+.v3 .tile[data-inview] .mini-flow li::after {
+  animation: cws-trail 420ms linear backwards;
+  animation-delay: calc(620ms + var(--s, 0) * 420ms);
+}
+
+/* the browser shows a little of the page below, slowly, as if someone is reading it */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="full"] .v3 .mini-browser img {
+    animation: cws-read 22s var(--ease-in-out) 2s infinite alternate;
+  }
+}
+@keyframes cws-read {
+  0%,
+  12% {
+    object-position: 50% 0%;
+  }
+  88%,
+  100% {
+    object-position: 50% 38%;
+  }
+}
+
+/* the PageSpeed chip carries a live dot */
+.v3 .tile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.v3 .live-dot {
+  position: relative;
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--green);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="full"] .v3 .live-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--green);
+    animation: cws-ping 2.8s var(--ease-out) infinite;
+  }
+}
+@keyframes cws-ping {
+  0% {
+    opacity: 0.7;
+    scale: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    scale: 3.2;
+  }
+}
+
+/* ── 4. the ledger: passing scores land with a small pop ── */
+.v3 .ledger tbody tr[data-inview] .ledger-score[data-pass] {
+  animation: cws-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: calc(240ms + var(--i, 0) * 90ms);
+}
+
+/* ── 5. the footer: the wordmark pressed into the graphite ── */
+.v3 .foot {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+/* the beam along the top edge */
+.v3 .foot::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(6 132 255 / 0), rgb(6 132 255 / 0.6) 50%, rgb(6 132 255 / 0));
+}
+.v3 .foot-word {
+  position: relative;
+  margin-top: clamp(1.5rem, 4vw, 3rem);
+  /* the bottom of the letters sits below the page edge, like a stamp at the foot of the sheet */
+  height: calc(var(--fw) * 0.74);
+  overflow: hidden;
+  --fw: clamp(3.6rem, 16.2vw, 15.5rem);
+  font-family: var(--font-mark);
+  font-size: var(--fw);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  text-align: center;
+  user-select: none;
+  pointer-events: none;
+}
+.v3 .foot-word b {
+  font-weight: 800;
+}
+.v3 .foot-word span {
+  display: block;
+  /* letterpress: a shade off the paper, a highlight under each stroke and a shadow above it */
+  color: #14171e;
+  text-shadow:
+    0 1px 0 rgb(255 255 255 / 0.055),
+    0 -1px 0 rgb(0 0 0 / 0.65);
+}
+/* the light that passes over the imprint: once on arrival, then wherever the pointer goes */
+@media (hover: hover) {
+  .v3 .foot:hover .foot-word .lit {
+    opacity: 1;
+  }
+}
+.v3 .foot-word .lit {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: radial-gradient(
+    clamp(10rem, 22vw, 20rem) circle at var(--mx, -30%) var(--my, 40%),
+    rgb(150 198 255 / 0.6),
+    rgb(6 132 255 / 0.2) 45%,
+    transparent 72%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  opacity: 0;
+  transition: opacity 700ms var(--ease-out);
+}
+.v3 .foot-word[data-inview] .lit {
+  animation: cws-sweep 2.6s var(--ease-in-out) 300ms;
+}
+@keyframes cws-sweep {
+  0% {
+    opacity: 1;
+    --mx: -20%;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    --mx: 120%;
+  }
+}

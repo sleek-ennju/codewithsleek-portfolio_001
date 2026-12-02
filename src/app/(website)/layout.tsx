@@ -1,9 +1,12 @@
 import "@/styles/v3/tokens.css";
 import "@/styles/v3/base.css";
+// after The Turn: reveals, the process light-up, the footer imprint (loaded after the page sheets below)
+import "@/styles/v3/alive.css";
 
 import { JsonLd } from "@/components/shared/json-ld";
 import { siteConfig } from "@/config/site";
 import { getSiteSettings } from "@/features/settings/queries";
+import { Alive } from "@/features/v3/layout/alive";
 import { SiteFooter } from "@/features/v3/layout/site-footer";
 import { SiteHeader } from "@/features/v3/layout/site-header";
 import { SmoothScroll } from "@/features/v3/layout/smooth-scroll";
@@ -72,6 +75,7 @@ export default async function WebsiteLayout({ children }: { children: React.Reac
       </main>
       <SiteFooter email={settings.contactEmail} links={links} />
       <SmoothScroll />
+      <Alive />
     </div>
   );
 }

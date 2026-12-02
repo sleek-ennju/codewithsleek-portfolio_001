@@ -10,7 +10,7 @@ export function SiteFooter({
   links: { label: string; href: string }[];
 }) {
   return (
-    <footer className="foot">
+    <footer className="foot" data-glow-scope="">
       <div className="wrap foot-inner">
         <div className="foot-brand">
           <Link className="nav-brand" href="/" aria-label="CodeWithSleek, home">
@@ -36,6 +36,15 @@ export function SiteFooter({
         </ul>
       </div>
       <p className="wrap foot-small">© {new Date().getFullYear()} CodeWithSleek. Designed and built in-house.</p>
+      {/* the imprint: the wordmark pressed into the graphite, lit where the pointer passes */}
+      <div className="foot-word" data-glow="" aria-hidden="true">
+        <span>
+          <b>CODE</b>withSleek
+        </span>
+        <span className="lit">
+          <b>CODE</b>withSleek
+        </span>
+      </div>
     </footer>
   );
 }
