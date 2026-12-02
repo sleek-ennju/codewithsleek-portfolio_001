@@ -839,6 +839,11 @@
 .start-done h2:focus {
   outline: none;
 }
+/* focus lands on these after sending; keep them clear of the fixed nav */
+.start-done h2,
+.form-summary {
+  scroll-margin-top: calc(var(--nav-h) + 2rem);
+}
 .start-done p {
   color: var(--ink-2);
 }
