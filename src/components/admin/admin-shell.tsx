@@ -1,21 +1,27 @@
 import Link from "next/link";
-import Image from "next/image";
 
 import { AdminMobileNavigation } from "@/components/admin/admin-mobile-navigation";
+import { AdminNav, type AdminNavItem } from "@/components/admin/admin-nav";
 import { NotificationBell } from "@/components/admin/notification-bell";
 import { endAdminSession } from "@/features/auth/actions";
+import { Logomark } from "@/features/v3/layout/logo";
+import { adminToday } from "@/server/clock";
 
-const adminNavigation = [
-  { href: "/admin/dashboard", label: "Overview", short: "OV" },
-  { href: "/admin/projects", label: "Projects", short: "PR" },
-  { href: "/admin/media", label: "Media", short: "ME" },
-  { href: "/admin/contact", label: "Enquiries", short: "EN" },
-  { href: "/admin/audits", label: "Audits", short: "AU" },
-  { href: "/admin/testimonials", label: "Testimonials", short: "TE" },
-  { href: "/admin/technologies", label: "Technologies", short: "TC" },
-  { href: "/admin/settings", label: "Settings", short: "ST" },
-] as const;
+const adminNavigation: readonly AdminNavItem[] = [
+  { href: "/admin/dashboard", label: "Overview", short: "OV", icon: "overview" },
+  { href: "/admin/contact", label: "Enquiries", short: "EN", icon: "enquiries" },
+  { href: "/admin/projects", label: "Projects", short: "PR", icon: "projects" },
+  { href: "/admin/media", label: "Media", short: "ME", icon: "media" },
+  { href: "/admin/audits", label: "Audits", short: "AU", icon: "audits" },
+  { href: "/admin/testimonials", label: "Testimonials", short: "TE", icon: "testimonials" },
+  { href: "/admin/technologies", label: "Technologies", short: "TC", icon: "technologies" },
+  { href: "/admin/settings", label: "Settings", short: "ST", icon: "settings" },
+];
 
+/**
+ * The private workspace (docs/v3/ADMIN_PLAN.md, 5b): graphite rail, paper work area, Geist; the active nav item
+ * is drawn by the beam. Operate mode: standard controls, the brand only in type, palette and that one move.
+ */
 export function AdminShell({
   children,
   adminName,
@@ -26,64 +32,50 @@ export function AdminShell({
   /** real leads still waiting for a reply: shown on the Enquiries link so it is never just a link */
   newLeads?: number;
 }) {
-  const adminInitials = adminName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
+  const initials =
+    adminName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("") || "AD";
+  const { date } = adminToday();
 
   return (
-    <div className="admin-shell">
-      <aside className="admin-sidebar">
-        <Link className="admin-brand" href="/admin/dashboard">
-          <span>
-            <Image src="/logos/cws_logo_mark.png" alt="" width={460} height={383} sizes="32px" />
+    <div className="admin-shell adm">
+      <aside className="admin-sidebar adm-rail">
+        <Link className="adm-brand" href="/admin/dashboard" aria-label="CodeWithSleek admin, overview">
+          <Logomark className="adm-brand-mark" id="lm-admin" tone="white" />
+          <span className="adm-wordmark">
+            <b>CODE</b>withSleek
           </span>
-          <strong>CODEwithSleek</strong>
         </Link>
-        <nav aria-label="Administration">
-          {adminNavigation.map((item) => (
-            <Link href={item.href} key={item.href}>
-              <span aria-hidden="true">{item.short}</span>
-              {item.label}
-              {item.href === "/admin/contact" && newLeads > 0 && (
-                <b className="nav-count" aria-label={`${newLeads} new`}>
-                  {newLeads > 9 ? "9+" : newLeads}
-                </b>
-              )}
-            </Link>
-          ))}
-        </nav>
-        <div className="admin-sidebar-footer">
-          <div className="admin-account-summary">
-            <span aria-hidden="true">{adminInitials || "AD"}</span>
-            <div>
-              <p>Administrator</p>
-              <strong>{adminName}</strong>
-            </div>
-          </div>
+        <AdminNav items={adminNavigation} newLeads={newLeads} />
+        <div className="adm-account">
+          <span className="adm-avatar" aria-hidden="true">
+            {initials}
+          </span>
+          <span className="adm-account-name">{adminName}</span>
           <form action={endAdminSession}>
-            <button type="submit">
-              <span>Sign out</span>
-              <i aria-hidden="true">↗</i>
+            <button type="submit" className="adm-signout">
+              Sign out
             </button>
           </form>
         </div>
       </aside>
-      <div className="admin-workspace">
-        <header className="admin-topbar">
-          <Link className="admin-mobile-brand" href="/admin/dashboard">
-            <span>
-              <Image src="/logos/cws_logo_mark.png" alt="" width={460} height={383} sizes="30px" />
-            </span>
-            <strong>CODEwithSleek</strong>
+      <div className="admin-workspace adm-work">
+        <header className="admin-topbar adm-top">
+          <Link className="admin-mobile-brand adm-mobile-brand" href="/admin/dashboard" aria-label="CodeWithSleek admin, overview">
+            <Logomark className="adm-brand-mark" id="lm-admin-m" />
           </Link>
-          <AdminMobileNavigation adminName={adminName} items={adminNavigation} />
-          <NotificationBell />
-          <Link className="admin-live-site" href="/" target="_blank">
-            View live site <span aria-hidden="true">↗</span>
-          </Link>
+          <p className="adm-date">{date}</p>
+          <div className="adm-top-actions">
+            <NotificationBell />
+            <Link className="adm-live" href="/" target="_blank">
+              View site
+            </Link>
+            <AdminMobileNavigation adminName={adminName} items={adminNavigation} />
+          </div>
         </header>
         {children}
       </div>

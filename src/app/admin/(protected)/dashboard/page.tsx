@@ -1,8 +1,10 @@
 import Link from "next/link";
 
-import { nowMs } from "@/server/clock";
-import { getDb } from "@/server/db";
-import { getDashboardOverview } from "@/server/queries/dashboard";
+import { auth } from "@/auth";
+import { ADMIN_TZ, adminToday } from "@/server/clock";
+import { getOverview } from "@/server/queries/overview";
+
+export const metadata = { title: "Overview" };
 
 function waited(from: Date, now: number) {
   const h = Math.floor((now - from.getTime()) / 3_600_000);
@@ -11,142 +13,165 @@ function waited(from: Date, now: number) {
   return `${Math.floor(h / 24)}d`;
 }
 
-export default async function AdminDashboardPage() {
-  const weekAgo = new Date(nowMs() - 7 * 86_400_000);
-  const [overview, waiting, pitchesThisWeek] = await Promise.all([
-    getDashboardOverview(),
-    getDb().contactSubmission.findMany({
-      where: { category: "LEAD", status: "NEW" },
-      orderBy: { createdAt: "asc" },
-      take: 6,
-      select: { id: true, name: true, company: true, needs: true, createdAt: true },
-    }),
-    getDb().contactSubmission.count({ where: { category: "PITCH", createdAt: { gte: weekAgo } } }),
-  ]);
-  const now = nowMs();
-  const cards = [
-    ["Projects", overview.projects, "Total portfolio records"],
-    ["Drafts", overview.drafts, "Require editorial attention"],
-    ["Published", overview.published, "Visible to the public"],
-    ["Featured", overview.featured, "Visible on the landing page"],
-    ["Archived", overview.archived, "Hidden historical records"],
-    ["Media", overview.media, "Managed Cloudinary assets"],
-    ["Verified audits", overview.audits, "Successful dated results"],
-    ["Testimonials", overview.testimonials, "Published social proof"],
-    ["Leads waiting", overview.unreadContacts, "Enquiries without a reply yet"],
-  ] as const;
+const when = (d: Date) =>
+  d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: ADMIN_TZ });
+
+export default async function OverviewPage() {
+  const [session, o] = await Promise.all([auth(), getOverview()]);
+  const first = (session?.user?.name ?? "").split(" ")[0] || "there";
+  const { greeting } = adminToday();
+  const max = Math.max(1, ...o.days.map((d) => d.n));
+  const diff = o.last30 - o.prev30;
+  const attentionCount = o.waiting.length + o.drafts.length + (o.failedAudit ? 1 : 0);
+
+  const summary =
+    o.waiting.length > 0
+      ? `${o.waiting.length} lead${o.waiting.length === 1 ? " is" : "s are"} waiting for a reply.`
+      : attentionCount > 0
+        ? "No leads waiting. A couple of things could use a look."
+        : "Nothing needs you right now.";
 
   return (
-    <main className="admin-main">
-      <div className="admin-page-heading">
+    <main className="admin-main adm-overview">
+      <header className="adm-head">
         <div>
-          <p className="admin-eyebrow">Portfolio operations</p>
-          <h1>Dashboard</h1>
-          <p>Publishing health, content readiness, and recent administration activity.</p>
+          <h1>
+            {greeting}, {first}.
+          </h1>
+          <p>{summary}</p>
         </div>
-        <Link className="admin-primary-button" href="/admin/projects/new">
-          Create project
+        <Link className="admin-secondary-button" href="/admin/projects/new">
+          New case study
         </Link>
-      </div>
-      <section className="attention" aria-labelledby="attention-title">
-        <div className="attention-head">
-          <h2 id="attention-title">Needs your attention</h2>
-          <Link href="/admin/contact">All enquiries</Link>
-        </div>
-        {waiting.length === 0 ? (
-          <p className="attention-clear">All clear: every lead has a reply.</p>
-        ) : (
-          <ul className="attention-list">
-            {waiting.map((e) => {
-              const late = now - e.createdAt.getTime() > 86_400_000;
-              return (
-                <li key={e.id} data-late={late ? "" : undefined}>
-                  <Link href={`/admin/contact?open=${e.id}`}>
-                    <span className="attention-what">
-                      <strong>
-                        Reply to {e.name}
-                        {e.company ? `, ${e.company}` : ""}
-                      </strong>
-                      {e.needs.length > 0 && <span>{e.needs.join(", ")}</span>}
+      </header>
+
+      <div className="adm-overview-grid">
+        <section className="admin-panel adm-hero" aria-labelledby="leads-title">
+          <h2 id="leads-title">Leads, last 30 days</h2>
+          <p className="adm-hero-figure">{o.last30}</p>
+          <p className="adm-hero-delta" data-trend={diff > 0 ? "up" : diff < 0 ? "down" : "flat"}>
+            {diff === 0
+              ? `Same as the previous 30 days (${o.prev30})`
+              : `${diff > 0 ? "Up" : "Down"} ${Math.abs(diff)} on the previous 30 days (${o.prev30})`}
+          </p>
+          <div
+            className="adm-bars"
+            role="img"
+            aria-label={`Leads per day over the last 30 days: ${o.last30} in total, busiest day ${max}.`}
+          >
+            {o.days.map((d) => (
+              <span
+                key={d.key}
+                style={{ height: `${d.n ? Math.max(12, (d.n / max) * 100) : 4}%` }}
+                data-on={d.n ? "" : undefined}
+                title={`${d.label}: ${d.n}`}
+              />
+            ))}
+          </div>
+          <div className="adm-bars-axis" aria-hidden="true">
+            <span>{o.days[0].label}</span>
+            <span>Today</span>
+          </div>
+        </section>
+
+        <section className="admin-panel adm-attention" aria-labelledby="attention-title">
+          <div className="adm-panel-head">
+            <h2 id="attention-title">Needs your attention</h2>
+            <Link href="/admin/contact">Enquiries</Link>
+          </div>
+          {attentionCount === 0 ? (
+            <p className="adm-clear">All clear: every lead has a reply and nothing is half-finished.</p>
+          ) : (
+            <ul className="adm-todo">
+              {o.waiting.map((e) => {
+                const late = o.now - e.createdAt.getTime() > 86_400_000;
+                return (
+                  <li key={e.id} data-late={late ? "" : undefined}>
+                    <Link href={`/admin/contact?open=${e.id}`}>
+                      <span className="adm-todo-what">
+                        <strong>
+                          Reply to {e.name}
+                          {e.company ? `, ${e.company}` : ""}
+                        </strong>
+                        {e.needs.length > 0 && <span>{e.needs.join(", ")}</span>}
+                      </span>
+                      <span className="adm-todo-age">
+                        {late ? `Waiting ${waited(e.createdAt, o.now)}` : waited(e.createdAt, o.now)}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+              {o.failedAudit && (
+                <li>
+                  <Link href="/admin/audits">
+                    <span className="adm-todo-what">
+                      <strong>Re-run the PageSpeed audit for {o.failedAudit.project.title}</strong>
+                      <span>The last attempt failed this week</span>
                     </span>
-                    <span className="attention-age">{late ? `Waiting ${waited(e.createdAt, now)}` : waited(e.createdAt, now)}</span>
                   </Link>
                 </li>
-              );
-            })}
-          </ul>
-        )}
-        {pitchesThisWeek > 0 && (
-          <p className="attention-note">
-            {pitchesThisWeek} sales pitch{pitchesThisWeek === 1 ? " was" : "es were"} filed quietly this week.{" "}
-            <Link href="/admin/contact?tab=pitches">See pitches</Link>
-          </p>
-        )}
-      </section>
-      <section className="admin-stat-grid" aria-label="Portfolio statistics">
-        {cards.map(([label, value, description]) => (
-          <article key={label}>
-            <p>{label}</p>
-            <strong>{value}</strong>
-            <span>{description}</span>
-          </article>
-        ))}
-      </section>
-      <div className="admin-dashboard-grid">
-        <section className="admin-panel">
-          <div className="admin-panel-heading">
-            <div>
-              <p className="admin-eyebrow">Activity</p>
-              <h2>Recent changes</h2>
-            </div>
-            <Link href="/admin/audit-log">View audit log</Link>
-          </div>
-          {overview.recentActivity.length ? (
-            <ul className="admin-activity-list">
-              {overview.recentActivity.map((item) => (
-                <li key={item.id}>
-                  <span>{item.action}</span>
-                  <strong>{item.entityType}</strong>
-                  <time dateTime={item.createdAt.toISOString()}>
-                    {item.createdAt.toLocaleDateString("en-NG", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </time>
+              )}
+              {o.drafts.map((d) => (
+                <li key={d.id}>
+                  <Link href={`/admin/projects/${d.id}`}>
+                    <span className="adm-todo-what">
+                      <strong>Finish the draft: {d.title}</strong>
+                      <span>Not published yet</span>
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>
-          ) : (
-            <div className="admin-empty-state">
-              <strong>No changes recorded yet.</strong>
-              <p>Publishing and destructive actions will appear here.</p>
-            </div>
+          )}
+          {o.pitchesWeek > 0 && (
+            <p className="adm-note">
+              {o.pitchesWeek} sales pitch{o.pitchesWeek === 1 ? " was" : "es were"} filed quietly this week.{" "}
+              <Link href="/admin/contact?tab=pitches">See pitches</Link>
+            </p>
           )}
         </section>
-        <aside className="admin-panel admin-readiness">
-          <p className="admin-eyebrow">Release readiness</p>
-          <h2>Foundation online</h2>
-          <ul>
-            <li>
-              <span>Database model</span>
-              <strong>Ready</strong>
-            </li>
-            <li>
-              <span>Authentication</span>
-              <strong>Ready</strong>
-            </li>
-            <li>
-              <span>Content management</span>
-              <strong>Ready</strong>
-            </li>
-            <li>
-              <span>Media pipeline</span>
-              <strong>Ready</strong>
-            </li>
-          </ul>
-        </aside>
       </div>
+
+      <div className="adm-kpis">
+        <Link href="/admin/contact">
+          <span>Leads waiting</span>
+          <strong>{o.waiting.length}</strong>
+        </Link>
+        <Link href="/admin/projects">
+          <span>Published case studies</span>
+          <strong>{o.published}</strong>
+        </Link>
+        <Link href="/admin/testimonials">
+          <span>Testimonials live</span>
+          <strong>{o.testimonials}</strong>
+        </Link>
+        <Link href="/admin/audits">
+          <span>Latest PageSpeed</span>
+          <strong>{o.latestAudit?.performanceScore ?? "–"}</strong>
+          {o.latestAudit && (
+            <small>
+              {o.latestAudit.project.title}, {o.latestAudit.strategy === "MOBILE" ? "phone" : "desktop"}
+            </small>
+          )}
+        </Link>
+      </div>
+
+      <section className="admin-panel adm-activity" aria-labelledby="activity-title">
+        <h2 id="activity-title">Recent activity</h2>
+        {o.feed.length === 0 ? (
+          <p className="adm-clear">Nothing yet.</p>
+        ) : (
+          <ol>
+            {o.feed.map((f) => (
+              <li key={f.id}>
+                {f.href ? <Link href={f.href}>{f.text}</Link> : <span>{f.text}</span>}
+                <time dateTime={f.at.toISOString()}>{when(f.at)}</time>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
     </main>
   );
 }

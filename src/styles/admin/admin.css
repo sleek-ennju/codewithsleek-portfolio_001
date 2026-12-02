@@ -1,0 +1,816 @@
+/* CodeWithSleek admin, v3 world (docs/v3/ADMIN_PLAN.md 5b). Operate mode: standard controls; the brand lives in
+   type (Geist), palette (paper, graphite, electric blue) and one move: the beam drawing the active nav item.
+   Loaded after v2's globals.css, so it restyles the shared admin vocabulary every screen uses. */
+
+.adm,
+.adm-login {
+  --a-paper: #fbfbfc;
+  --a-mist: #f2f4f8;
+  --a-card: #ffffff;
+  --a-line: #e5e7ec;
+  --a-line-2: #d3d7e0;
+  --a-ink: #0b0f1a;
+  --a-ink-2: #464c5a;
+  --a-ink-3: #646b7a;
+  --a-blue: #004fd1;
+  --a-blue-soft: color-mix(in oklab, #004fd1 10%, white);
+  --a-beam: #2f7dff;
+  --a-graphite: #0e1014;
+  --a-graphite-2: #171a21;
+  --a-graphite-line: #262a33;
+  --a-on-dark: #f5f7fc;
+  --a-on-dark-2: #a9afbd;
+  --a-green: #0f7a4e;
+  --a-red: #b23a12;
+  --a-red-bg: #fdf0ee;
+  --a-amber: #8a5a00;
+  --a-amber-bg: #fdf5e6;
+  --a-radius: 14px;
+  --a-shadow: 0 1px 2px rgb(11 15 26 / 0.04), 0 10px 30px -22px rgb(11 15 26 / 0.28);
+  --a-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  color: var(--a-ink);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+.adm ::selection,
+.adm-login ::selection {
+  background: color-mix(in oklab, #004fd1 18%, white);
+}
+.adm :focus-visible,
+.adm-login :focus-visible {
+  outline: 2px solid var(--a-blue);
+  outline-offset: 2px;
+}
+.adm input,
+.adm textarea,
+.adm-login input {
+  caret-color: var(--a-blue);
+  accent-color: var(--a-blue);
+}
+
+/* ── shell ── */
+.admin-shell.adm {
+  grid-template-columns: 15.5rem minmax(0, 1fr);
+  background: var(--a-paper);
+}
+.admin-sidebar.adm-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem 0.9rem 1rem;
+  border-right: 0;
+  background: var(--a-graphite);
+  color: var(--a-on-dark);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--a-graphite-line) transparent;
+}
+.adm-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.55rem 1rem;
+  border-bottom: 1px solid var(--a-graphite-line);
+  color: var(--a-on-dark);
+  text-decoration: none;
+}
+.adm-brand-mark {
+  width: 1.75rem;
+  height: auto;
+}
+.adm-wordmark {
+  font-family: var(--font-poppins), var(--font-sans), sans-serif;
+  font-size: 0.98rem;
+}
+.adm-wordmark b {
+  font-weight: 800;
+}
+.adm-nav {
+  display: grid;
+  gap: 0.15rem;
+  align-content: start;
+  flex: 1;
+}
+.adm-nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.6rem;
+  padding: 0 0.7rem 0 0.85rem;
+  border-radius: 0.6rem;
+  color: var(--a-on-dark-2);
+  font-size: 0.92rem;
+  text-decoration: none;
+  transition:
+    background-color 200ms var(--a-ease),
+    color 200ms var(--a-ease);
+}
+.adm-icon {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+@media (hover: hover) {
+  .adm-nav a:hover {
+    background: var(--a-graphite-2);
+    color: var(--a-on-dark);
+  }
+}
+/* the signature: the beam runs down the item's edge and turns into it */
+.adm-nav a[aria-current="page"] {
+  background: var(--a-graphite-2);
+  color: #fff;
+}
+.adm-nav a[aria-current="page"]::before,
+.adm-nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  background: var(--a-beam);
+  box-shadow: 0 0 10px 0 rgb(47 125 255 / 0.65);
+  border-radius: 2px;
+}
+.adm-nav a[aria-current="page"]::before {
+  left: 0;
+  top: 0.45rem;
+  bottom: 0.45rem;
+  width: 2px;
+  transform-origin: top;
+  animation: beam-down 240ms var(--a-ease) both;
+}
+.adm-nav a[aria-current="page"]::after {
+  left: 0;
+  bottom: 0.45rem;
+  width: 0.55rem;
+  height: 2px;
+  transform-origin: left;
+  animation: beam-turn 200ms var(--a-ease) 200ms both;
+}
+.adm-nav a[aria-current="page"] .adm-icon {
+  color: #8fb7ff;
+}
+@keyframes beam-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes beam-turn {
+  from {
+    transform: scaleX(0);
+  }
+}
+.adm .nav-count {
+  margin-left: auto;
+  background: var(--a-beam);
+}
+.adm-account {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.25rem 0.65rem;
+  padding: 0.9rem 0.6rem 0.2rem;
+  border-top: 1px solid var(--a-graphite-line);
+}
+.adm-avatar {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  background: linear-gradient(160deg, #2f7dff, #08054f);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.adm-account-name {
+  color: var(--a-on-dark);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+.adm-account form {
+  margin: 0;
+}
+.adm-signout {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--a-on-dark-2);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .adm-signout:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+}
+
+/* ── top bar ── */
+.admin-topbar.adm-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  min-height: 4rem;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: clamp(1.25rem, 3.5vw, 2.75rem);
+  border-bottom: 1px solid var(--a-line);
+  background: color-mix(in oklab, var(--a-paper) 94%, transparent);
+  backdrop-filter: none;
+}
+.adm-date {
+  margin: 0;
+  color: var(--a-ink-2);
+  font-size: 0.9rem;
+}
+.adm-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.adm .adm-live {
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--a-line-2);
+  color: var(--a-ink);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .adm .adm-live:hover {
+    box-shadow: inset 0 0 0 1px var(--a-ink);
+  }
+}
+.adm-mobile-brand {
+  display: none;
+}
+
+/* ── page structure and type ── */
+.adm .admin-main {
+  max-width: 82rem;
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+}
+.adm .admin-eyebrow {
+  display: none; /* eyebrow labels above headings are out (craft floor); the heading carries itself */
+}
+.adm .admin-page-heading,
+.adm-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.75rem;
+}
+.adm .admin-page-heading h1,
+.adm-head h1,
+.adm .enq-head h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 2.6vw, 2.4rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.adm .admin-page-heading > div > p:last-child,
+.adm-head p,
+.adm .enq-head p {
+  margin: 0.45rem 0 0;
+  max-width: 60ch;
+  color: var(--a-ink-2);
+  font-size: 0.98rem;
+}
+.adm h2 {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.adm .admin-panel h2,
+.adm .admin-panel-heading h2 {
+  font-size: 1.12rem;
+}
+
+/* ── panels and cards ── */
+.adm .admin-panel,
+.adm .admin-stat-grid article {
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  background: var(--a-card);
+  box-shadow: var(--a-shadow);
+}
+.adm .admin-panel {
+  padding: clamp(1.2rem, 2.4vw, 1.6rem);
+}
+.adm .admin-page-heading + .admin-panel {
+  margin-top: 0;
+}
+.adm .admin-panel + .admin-panel {
+  margin-top: 1rem;
+}
+.adm .admin-panel-heading {
+  margin-bottom: 1rem;
+}
+.adm .admin-empty-state {
+  color: var(--a-ink-2);
+}
+.adm .admin-empty-state strong {
+  color: var(--a-ink);
+  font-weight: 500;
+}
+
+/* ── buttons ── */
+.adm .admin-primary-button,
+.adm .admin-secondary-button,
+.adm .admin-danger-button,
+.adm-login .admin-primary-button {
+  min-height: 2.6rem;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 200ms var(--a-ease),
+    box-shadow 200ms var(--a-ease),
+    transform 120ms var(--a-ease);
+}
+.adm .admin-primary-button,
+.adm-login .admin-primary-button {
+  background: var(--a-ink);
+  color: #fff;
+}
+.adm .admin-secondary-button {
+  background: var(--a-card);
+  color: var(--a-ink);
+  box-shadow: inset 0 0 0 1px var(--a-line-2);
+}
+.adm .admin-danger-button {
+  display: inline-flex;
+  align-items: center;
+  background: var(--a-card);
+  color: var(--a-red);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--a-red) 40%, white);
+  cursor: pointer;
+}
+.adm .admin-primary-button:active,
+.adm .admin-secondary-button:active,
+.adm .admin-danger-button:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .adm .admin-primary-button:hover,
+  .adm-login .admin-primary-button:hover {
+    background: var(--a-blue);
+  }
+  .adm .admin-secondary-button:hover {
+    box-shadow: inset 0 0 0 1px var(--a-ink);
+  }
+  .adm .admin-danger-button:hover {
+    background: var(--a-red-bg);
+  }
+}
+.adm .admin-button-loading {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* ── forms ── */
+.adm .admin-form-grid {
+  gap: 1.1rem 1.25rem;
+}
+.adm .admin-form-grid label {
+  gap: 0.4rem;
+  color: var(--a-ink);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+.adm .admin-form-grid input,
+.adm .admin-form-grid textarea,
+.adm .admin-form-grid select,
+.adm .enq-notes textarea {
+  min-height: 2.75rem;
+  padding: 0.65rem 0.85rem;
+  border: 0;
+  border-radius: 0.65rem;
+  background: var(--a-paper);
+  box-shadow: inset 0 0 0 1px var(--a-line-2);
+  color: var(--a-ink);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 400;
+  transition: box-shadow 160ms var(--a-ease);
+}
+.adm .admin-form-grid textarea {
+  min-height: 6rem;
+}
+.adm .admin-form-grid input:focus-visible,
+.adm .admin-form-grid textarea:focus-visible,
+.adm .admin-form-grid select:focus-visible,
+.adm .enq-notes textarea:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1.5px var(--a-blue),
+    0 0 0 4px color-mix(in oklab, #004fd1 14%, transparent);
+}
+.adm .admin-form-grid input[type="checkbox"] {
+  min-height: 0;
+  box-shadow: none;
+}
+.adm .admin-form-grid small {
+  color: var(--a-ink-3);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+.adm .admin-form-grid label > span {
+  color: var(--a-red);
+  font-weight: 500;
+}
+.adm .admin-form-error {
+  color: var(--a-red);
+}
+.adm .admin-form-actions {
+  gap: 0.6rem;
+  padding-top: 0.5rem;
+}
+
+/* ── statuses ── */
+.adm .admin-status {
+  padding: 0.18rem 0.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--a-mist);
+  color: var(--a-ink-2);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.adm .admin-status-published,
+.adm .admin-audit-status-succeeded {
+  background: color-mix(in oklab, var(--a-green) 12%, white);
+  color: var(--a-green);
+}
+.adm .admin-status-draft,
+.adm .admin-audit-status-pending,
+.adm .admin-audit-status-running {
+  background: var(--a-amber-bg);
+  color: var(--a-amber);
+}
+.adm .admin-status-archived,
+.adm .admin-audit-status-failed {
+  background: var(--a-red-bg);
+  color: var(--a-red);
+}
+
+/* ── dialogs and the toast ── */
+.adm .admin-dialog {
+  border: 0;
+  border-radius: 1rem;
+  box-shadow: 0 0 0 1px var(--a-line), 0 30px 80px -30px rgb(11 15 26 / 0.45);
+}
+.adm .admin-action-notification {
+  border-radius: 999px;
+  font-family: inherit;
+}
+
+/* ── Overview ── */
+.adm-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+.adm .adm-overview-grid .admin-panel + .admin-panel {
+  margin-top: 0;
+}
+.adm-hero h2,
+.adm-activity h2,
+.adm-panel-head h2 {
+  margin: 0;
+  color: var(--a-ink-2);
+  font-size: 0.95rem;
+}
+.adm-hero-figure {
+  margin: 0.6rem 0 0;
+  font-size: clamp(3rem, 6vw, 4.25rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.adm-hero-delta {
+  margin: 0.5rem 0 0;
+  color: var(--a-ink-2);
+  font-size: 0.9rem;
+}
+.adm-hero-delta[data-trend="up"] {
+  color: var(--a-green);
+}
+.adm-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 7rem;
+  margin-top: 1.4rem;
+}
+.adm-bars span {
+  flex: 1;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--a-line);
+}
+.adm-bars span[data-on] {
+  background: linear-gradient(to top, #004fd1, #2f7dff);
+}
+.adm-bars-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.45rem;
+  color: var(--a-ink-3);
+  font-size: 0.75rem;
+}
+.adm-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.adm-panel-head a,
+.adm-note a {
+  color: var(--a-blue);
+  font-size: 0.85rem;
+}
+.adm-clear {
+  margin: 0.9rem 0 0;
+  color: var(--a-green);
+}
+.adm-todo {
+  margin: 0.6rem -0.6rem 0;
+  padding: 0;
+  list-style: none;
+}
+.adm-todo a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0.6rem;
+  border-radius: 0.6rem;
+  color: var(--a-ink);
+  text-decoration: none;
+}
+.adm-todo li + li a {
+  border-top: 1px solid var(--a-mist);
+}
+@media (hover: hover) {
+  .adm-todo a:hover {
+    background: var(--a-mist);
+  }
+}
+.adm-todo-what {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.adm-todo-what strong {
+  font-weight: 500;
+  font-size: 0.93rem;
+}
+.adm-todo-what span {
+  color: var(--a-ink-3);
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adm-todo-age {
+  flex: none;
+  color: var(--a-ink-3);
+  font-size: 0.8rem;
+}
+.adm-todo li[data-late] .adm-todo-age {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--a-red-bg);
+  color: var(--a-red);
+  font-weight: 500;
+}
+.adm-note {
+  margin: 0.9rem 0 0;
+  color: var(--a-ink-3);
+  font-size: 0.85rem;
+}
+.adm-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.adm-kpis a {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  padding: 1.05rem 1.2rem;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  background: var(--a-card);
+  color: var(--a-ink);
+  text-decoration: none;
+  transition: border-color 200ms var(--a-ease);
+}
+@media (hover: hover) {
+  .adm-kpis a:hover {
+    border-color: var(--a-line-2);
+  }
+}
+.adm-kpis span {
+  color: var(--a-ink-3);
+  font-size: 0.82rem;
+}
+.adm-kpis strong {
+  font-size: 1.8rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.adm-kpis small {
+  color: var(--a-ink-3);
+  font-size: 0.78rem;
+}
+.adm-activity ol {
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.adm-activity li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--a-mist);
+  font-size: 0.92rem;
+}
+.adm-activity li a {
+  color: var(--a-blue);
+  text-decoration: none;
+}
+.adm-activity time {
+  flex: none;
+  color: var(--a-ink-3);
+  font-size: 0.8rem;
+}
+
+/* ── the bell and enquiries inherit these tokens ── */
+.adm {
+  --w-ink: var(--a-ink);
+  --w-ink-2: var(--a-ink-2);
+  --w-ink-3: var(--a-ink-3);
+  --w-line: var(--a-line);
+  --w-mist: var(--a-mist);
+  --w-blue: var(--a-blue);
+}
+
+/* ── sign-in ── */
+.adm-login {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(22rem, 0.9fr) minmax(0, 1.1fr);
+  background: var(--a-paper);
+}
+.adm-login-panel {
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 26rem);
+  padding: clamp(2rem, 5vw, 4rem) 1.5rem;
+}
+.adm-login-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--a-ink);
+  text-decoration: none;
+}
+.adm-login-brand .adm-brand-mark {
+  width: 2rem;
+}
+.adm-login h1 {
+  margin: 3rem 0 0;
+  font-size: clamp(2.2rem, 4vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+.adm-login-copy {
+  margin: 0.7rem 0 0;
+  color: var(--a-ink-2);
+}
+.adm-login .admin-login-form {
+  margin-top: 2rem;
+}
+.adm-login .admin-login-form label {
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+.adm-login .admin-login-form input {
+  min-height: 2.9rem;
+  margin-bottom: 1.1rem;
+  border: 0;
+  border-radius: 0.65rem;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--a-line-2);
+  font: inherit;
+}
+.adm-login .admin-login-form input:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1.5px var(--a-blue),
+    0 0 0 4px color-mix(in oklab, #004fd1 14%, transparent);
+}
+.adm-login .admin-login-form button {
+  width: 100%;
+  min-height: 2.9rem;
+}
+.adm-login-note {
+  margin: 1.2rem 0 0;
+  color: var(--a-ink-3);
+  font-size: 0.82rem;
+}
+.adm-login-aside {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0.75rem;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  background:
+    radial-gradient(70% 60% at 70% 30%, rgb(47 125 255 / 0.28), rgb(47 125 255 / 0)),
+    var(--a-graphite);
+  color: var(--a-on-dark);
+}
+.adm-login-aside .adm-login-mark {
+  width: min(46%, 18rem);
+  height: auto;
+  filter: drop-shadow(0 30px 60px rgb(47 125 255 / 0.35));
+}
+.adm-login-aside p {
+  position: absolute;
+  left: clamp(1.5rem, 4vw, 3rem);
+  bottom: clamp(1.5rem, 4vw, 3rem);
+  margin: 0;
+  max-width: 22ch;
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.adm-login-aside p span {
+  color: var(--a-on-dark-2);
+}
+
+/* ── tablets and phones: the rail gives way to v2's slide-out menu ── */
+@media (max-width: 980px) {
+  .admin-shell.adm {
+    grid-template-columns: 1fr;
+  }
+  .admin-sidebar.adm-rail {
+    display: none;
+  }
+  .adm-mobile-brand {
+    display: inline-flex;
+  }
+  .adm-mobile-brand .adm-brand-mark {
+    width: 1.8rem;
+  }
+  .adm .admin-mobile-navigation {
+    display: block;
+  }
+  .adm-overview-grid,
+  .adm-kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+  .adm-overview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .adm-date {
+    display: none;
+  }
+  .adm .adm-live {
+    display: none;
+  }
+  .adm-login {
+    grid-template-columns: 1fr;
+  }
+  .adm-login-aside {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm-nav a[aria-current="page"]::before,
+  .adm-nav a[aria-current="page"]::after {
+    animation: none;
+  }
+}

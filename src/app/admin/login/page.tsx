@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { SignInForm } from "@/features/auth/sign-in-form";
+import { Logomark } from "@/features/v3/layout/logo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Administrator sign in",
+  title: "Sign in",
   robots: { index: false, follow: false },
 };
 
@@ -18,32 +18,23 @@ export default async function AdminLoginPage() {
   if (session?.user.role === "ADMIN") redirect("/admin/dashboard");
 
   return (
-    <main className="admin-login-page">
-      <div className="admin-login-panel">
-        <Link className="admin-login-brand" href="/" aria-label="CODEwithSleek home">
-          <Image
-            src="/logos/cws_logo_wordmark.png"
-            alt="CODEwithSleek — Crafting logic the sleek way"
-            width={1300}
-            height={683}
-            priority
-            sizes="180px"
-          />
+    <main className="adm-login">
+      <div className="adm-login-panel">
+        <Link className="adm-login-brand" href="/" aria-label="CodeWithSleek home">
+          <Logomark className="adm-brand-mark" id="lm-login" />
+          <span className="adm-wordmark">
+            <b>CODE</b>withSleek
+          </span>
         </Link>
-        <p className="admin-eyebrow">Private administration</p>
         <h1>Welcome back.</h1>
-        <p className="admin-login-copy">
-          Sign in to manage projects, evidence, media, and the public portfolio.
-        </p>
+        <p className="adm-login-copy">Sign in to your workspace: enquiries, case studies and the site.</p>
         <SignInForm />
-        <p className="admin-login-note">No public registration is available.</p>
+        <p className="adm-login-note">Private. There is no public sign-up.</p>
       </div>
-      <aside className="admin-login-aside" aria-hidden="true">
-        <div className="admin-login-grid" />
+      <aside className="adm-login-aside" aria-hidden="true">
+        <Logomark className="adm-login-mark" id="lm-login-aside" />
         <p>
-          Crafting logic,
-          <br />
-          <strong>the sleek way.</strong>
+          Every enquiry, every case study. <span>One calm place.</span>
         </p>
       </aside>
     </main>
