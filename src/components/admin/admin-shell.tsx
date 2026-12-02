@@ -2,13 +2,14 @@ import Link from "next/link";
 import Image from "next/image";
 
 import { AdminMobileNavigation } from "@/components/admin/admin-mobile-navigation";
+import { NotificationBell } from "@/components/admin/notification-bell";
 import { endAdminSession } from "@/features/auth/actions";
 
 const adminNavigation = [
   { href: "/admin/dashboard", label: "Overview", short: "OV" },
   { href: "/admin/projects", label: "Projects", short: "PR" },
   { href: "/admin/media", label: "Media", short: "ME" },
-  { href: "/admin/contact", label: "Contact", short: "CO" },
+  { href: "/admin/contact", label: "Enquiries", short: "EN" },
   { href: "/admin/audits", label: "Audits", short: "AU" },
   { href: "/admin/testimonials", label: "Testimonials", short: "TE" },
   { href: "/admin/technologies", label: "Technologies", short: "TC" },
@@ -18,9 +19,12 @@ const adminNavigation = [
 export function AdminShell({
   children,
   adminName,
+  newLeads = 0,
 }: {
   children: React.ReactNode;
   adminName: string;
+  /** real leads still waiting for a reply: shown on the Enquiries link so it is never just a link */
+  newLeads?: number;
 }) {
   const adminInitials = adminName
     .split(/\s+/)
@@ -43,6 +47,11 @@ export function AdminShell({
             <Link href={item.href} key={item.href}>
               <span aria-hidden="true">{item.short}</span>
               {item.label}
+              {item.href === "/admin/contact" && newLeads > 0 && (
+                <b className="nav-count" aria-label={`${newLeads} new`}>
+                  {newLeads > 9 ? "9+" : newLeads}
+                </b>
+              )}
             </Link>
           ))}
         </nav>
@@ -71,6 +80,7 @@ export function AdminShell({
             <strong>CODEwithSleek</strong>
           </Link>
           <AdminMobileNavigation adminName={adminName} items={adminNavigation} />
+          <NotificationBell />
           <Link className="admin-live-site" href="/" target="_blank">
             View live site <span aria-hidden="true">↗</span>
           </Link>

@@ -259,15 +259,60 @@ model SiteSetting {
   updatedAt DateTime @updatedAt
 }
 
+/// Where an enquiry stands with us (docs/v3/ADMIN_PLAN.md, 5a).
+enum EnquiryStatus {
+  NEW
+  REPLIED
+  WON
+  NOT_A_FIT
+  ARCHIVED
+}
+
+/// What kind of message it is. Pitches and Held are kept, never alerted, never dropped.
+enum EnquiryCategory {
+  LEAD
+  PITCH
+  HELD
+}
+
+/// An enquiry from the public site (table name kept from v2 so existing rows carry over).
 model ContactSubmission {
-  id        String    @id @default(cuid())
-  name      String
-  email     String
-  message   String
-  readAt    DateTime?
-  createdAt DateTime  @default(now())
+  id         String          @id @default(cuid())
+  name       String
+  email      String
+  message    String
+  company    String?
+  needs      String[]        @default([])
+  budget     String?
+  timeline   String?
+  source     String?
+  status     EnquiryStatus   @default(NEW)
+  category   EnquiryCategory @default(LEAD)
+  heldReason String?
+  notes      String?
+  repliedAt  DateTime?
+  nudgedAt   DateTime?
+  readAt     DateTime?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @default(now()) @updatedAt
 
   @@index([createdAt])
+  @@index([category, status, createdAt])
+}
+
+/// The admin bell and email alerts. `dedupe` makes every event notify exactly once.
+model Notification {
+  id        String    @id @default(cuid())
+  kind      String
+  title     String
+  body      String?
+  href      String?
+  dedupe    String    @unique
+  readAt    DateTime?
+  emailedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([readAt, createdAt])
 }
 
 model AuditLog {

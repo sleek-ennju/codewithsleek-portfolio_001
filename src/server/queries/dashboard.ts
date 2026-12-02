@@ -22,7 +22,7 @@ export async function getDashboardOverview() {
     db.mediaAsset.count(),
     db.performanceAudit.count({ where: { status: "SUCCEEDED" } }),
     db.testimonial.count({ where: { published: true } }),
-    db.contactSubmission.count({ where: { readAt: null } }),
+    db.contactSubmission.count({ where: { category: "LEAD", status: "NEW" } }),
     db.auditLog.findMany({
       take: 5,
       orderBy: { createdAt: "desc" },

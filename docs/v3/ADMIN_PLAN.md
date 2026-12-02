@@ -1,0 +1,60 @@
+# CodeWithSleek v3: the admin (phase 5)
+
+Written 2 December 2026, after Emmanuel found real enquiries that had sat unseen for days: nothing told him
+they had arrived, and the inbox lived behind a "Contact" link he never had reason to click.
+
+**The one job:** no enquiry ever goes unseen again, and the admin opens on "what needs me?", not on counters.
+
+## What is there today (v2)
+
+- Sign-in: email + password only (Auth.js credentials, 8 h JWT). No second step, no forgot password, no
+  rate limit, no "sign out other devices".
+- Overview: nine counters (projects, drafts, media…) and a raw audit log. "Unread enquiries" is a number only.
+- Enquiries: `/admin/contact`, newest first, read/unread only. No alert of any kind when one arrives.
+- The v2 home contact form throws away anything its honeypot catches (autofill can trigger it).
+- Preview deployments write to their own Neon branch (found 2 Dec: a test sent on a preview never reached
+  the live inbox). Good for testing; it also means a migration must reach the production branch separately.
+
+## The plan, in the order it lands
+
+### 5a. Enquiries, done right (first, because it is costing work)
+1. **Their own fields:** business, needs, budget, timeline, source page, status
+   (New → Replied → Won / Not a fit / Archived), category (Lead, Pitch, Held), replied-at, notes.
+   Additive migration; existing rows become Lead/New or Replied by their read state.
+2. **Pitch filter:** messages selling *to* us (SEO packages, "rank on page 1", outsourcing offers, link
+   building) are scored on arrival and filed under **Pitches**: kept, never alerted, one tap to move back.
+   Honeypot or too-fast submissions land in **Held** with the reason. Nothing is ever dropped.
+3. **Instant email alert** for every real lead: subject carries the whole message
+   ("New enquiry · Website + admin · Ada, Lagos Bakes"), key facts, one button into the admin,
+   reply-to set to the person so replying from your phone just works. Deduped, so retries never double-send.
+4. **A nudge** if a lead is still New after 24 hours (one email, then it shows red on the Overview).
+5. **Enquiries screen:** tabs Leads / Pitches / Held / Archived, status as a segmented control, quick actions
+   Reply by email (pre-filled), Copy email, Mark replied, Won, Not a fit; notes per enquiry.
+6. **Bell** in the top bar: unread count (9+ cap), panel grouped Today / Yesterday / Earlier, deep links,
+   mark all read; `(n)` in the tab title; new arrivals slide in while you are working.
+
+### 5b. The workspace, in the v3 world
+- Light paper work area, the graphite rail, Geist, the logo; date top-left, bell top-right.
+- **Signature move:** the active nav item is drawn by the beam (a blue line that turns into it), the
+  narrative device carried into the admin.
+- **Overview = "what needs me?":** greeting by name, "Needs your attention" ranked (unanswered leads first,
+  oldest first; drafts to finish; a failed audit), enquiries this month vs last (named comparison),
+  recent activity mixing enquiries and publishing. The vanity counters go.
+- Existing screens (projects, media, audits, testimonials, technologies, settings) keep working and are
+  re-skinned in the same pass; Settings gains **Alerts** (address, which kinds) and a **Status** panel
+  (email delivery, database branch, search visibility).
+
+### 5c. Security to flagship standard
+- **Two-step sign-in** (password + authenticator app), enforced.
+- **Forgot password** (one-time link from our own email, built from `PUBLIC_ORIGIN`, TOTP still required),
+  **change password** and **sign out other devices**.
+- **Rate limits** on sign-in, reset, TOTP and `/start` (Postgres counter table: no new service).
+- The security rules block in `CLAUDE.md`, and `scripts/security-test.mjs` run before launch.
+
+## Decisions (Emmanuel, 2 December 2026)
+
+1. **Email alerts: Resend**, account in Emmanuel's name; `codewithsleek.com` verified on a `send.` subdomain.
+   He creates the account and says where the DNS is managed; until then the bell and Overview carry every alert.
+2. **Migrations run automatically on every Vercel build** (`prisma migrate deploy` before `next build`):
+   previews migrate their own Neon branch; production migrates when v3 is deployed there.
+3. **Pitches are filed quietly** under Pitches: kept, never alerted, one tap to move back to Leads.

@@ -13,7 +13,8 @@ export default defineConfig({
     path: "prisma/migrations",
     seed: "node node_modules/tsx/dist/cli.mjs prisma/seed.ts",
   },
+  // migrations need a direct connection; Neon's pooled URL can't hold the migration lock
   datasource: {
-    url: process.env.DATABASE_URL ?? localGenerationUrl,
+    url: process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL ?? localGenerationUrl,
   },
 });
