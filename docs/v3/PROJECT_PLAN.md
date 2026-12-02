@@ -18,8 +18,8 @@ deploy with `SITE_NOINDEX=1`. Brand: [BRAND_DOSSIER.md](BRAND_DOSSIER.md). Hero:
 | Route | Purpose |
 | --- | --- |
 | `/` | The Turn (hero) → Work → What we build → How we work → Proof → Founder → Start a project |
-| `/work` | Work index (v2's `/projects` redirects here, 308) |
-| `/work/[slug]` | Case study: the brief, what we built, the signature moment, the numbers, the stack |
+| `/projects` | Work index (kept from v2: the URLs are indexed and linked from the admin) |
+| `/projects/[slug]` | Case study: facts, cover, numbers, chapters with contents rail, gallery, client words, PageSpeed ledger, next |
 | `/founder` | Emmanuel, with Person schema |
 | `/start` | Project enquiry: type of business, what they need, budget band, timeline, contact |
 | `/privacy` | Privacy notice |
@@ -33,7 +33,7 @@ deploy with `SITE_NOINDEX=1`. Brand: [BRAND_DOSSIER.md](BRAND_DOSSIER.md). Hero:
 | 1 | Plan + signature moment candidates | ✅ 2 Dec 2026 · A + C locked by Emmanuel |
 | 2 | Foundations: `v3` branch, tokens, Poppins, layout, nav + footer, image variant pipeline, SEO graph | ✅ 2 Dec 2026 · v2 pages kept in `(legacy)` until phase 4 |
 | 3 | The Turn: piece extrusion + gap centreline build script, worker renderer, SVG fallback, scroll chapters | ✅ 2 Dec 2026 · A + C running on 3D and SVG tiers, phone + desktop, reduced motion; Lighthouse mobile (local, prod build) 91–92 / 100 / 96 / 100, CLS 0 |
-| 4 | Work index + case-study template (reads the existing database), Proof ledger, Founder, `/start` form | Home sections done (more work, what we build, process, proof, founder, start); `/work`, case studies, `/founder`, `/start` to do |
+| 4 | Work index + case-study template (reads the existing database), Proof ledger, Founder, `/start` form | ✅ 2 Dec 2026 · `/projects` (URLs kept for SEO), case studies, `/founder`, `/start`, `/privacy` (draft for review), `/resume`; legacy pages removed. Preview Lighthouse mobile: perf 90–92, a11y 100, best practices 100, CLS 0 (SEO only fails on preview noindex). `/start` success path not yet tested (writes to the live database) |
 | 5 | Admin to flagship standard: TOTP, forgot password, sign out other devices, enquiries inbox, notifications bell + email alerts, Overview | |
 | 6 | QA: screenshots at 390 / 768 / 1280 / 1440, Lighthouse mobile ≥ 90 on every page, security tests | |
 | 7 | Launch: switch production, Search Console sitemap, redirects check, lessons + stack register | |
