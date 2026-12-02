@@ -63,6 +63,9 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
     Promise.all((Object.keys(TABS) as Tab[]).map((t) => db.contactSubmission.count({ where: TABS[t].where }))),
   ]);
   const newCount = await db.contactSubmission.count({ where: { category: "LEAD", status: "NEW" } });
+  // open one at a time: the deep-linked enquiry, otherwise the oldest lead still waiting (the rest stay one line)
+  const oldestWaiting = [...items].reverse().find((e) => e.category === "LEAD" && e.status === "NEW")?.id;
+  const openId = sp.open ?? (tab === "leads" ? oldestWaiting : undefined);
   const now = nowMs();
 
   return (
@@ -93,7 +96,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
             const late = waiting && now - e.createdAt.getTime() > 86_400_000;
             return (
               <li key={e.id} id={`e-${e.id}`} className="enq-card" data-new={waiting ? "" : undefined} data-late={late ? "" : undefined}>
-                <details open={e.id === sp.open || waiting}>
+                <details open={e.id === openId}>
                   <summary>
                     <span className="enq-who">
                       <strong>{e.name}</strong>

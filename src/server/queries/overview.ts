@@ -14,6 +14,8 @@ const ACTION_LABEL: Record<string, string> = {
   MEDIA_DELETED: "Deleted media",
   PERFORMANCE_AUDIT_SUCCEEDED: "Ran a PageSpeed audit",
   PERFORMANCE_AUDIT_FAILED: "A PageSpeed audit failed",
+  PERFORMANCE_AUDIT_PUBLISHED: "Showed a PageSpeed result on the site",
+  PERFORMANCE_AUDIT_HIDDEN: "Hid a PageSpeed result from the site",
   SITE_SETTINGS_UPDATED: "Changed site settings",
   TECHNOLOGY_CREATED: "Added a technology",
   TECHNOLOGY_UPDATED: "Edited a technology",

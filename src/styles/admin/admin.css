@@ -112,6 +112,16 @@
   width: 1.2rem;
   height: 1.2rem;
 }
+/* v2 drew a letter chip in this span; the label is plain text now */
+.admin-sidebar.adm-rail .adm-nav a > span {
+  width: auto;
+  height: auto;
+  display: inline;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
 @media (hover: hover) {
   .adm-nav a:hover {
     background: var(--a-graphite-2);
