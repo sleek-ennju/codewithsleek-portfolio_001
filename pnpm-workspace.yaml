@@ -10,3 +10,10 @@ onlyBuiltDependencies:
   - prisma
   - sharp
   - unrs-resolver
+# Patched versions of build-time transitive deps (pnpm audit, launch gate, 2 Dec 2026)
+overrides:
+  cross-spawn: ^7.1.0
+  fast-uri: ^3.1.7
+  effect: ^3.22.1
+  nanoid@3: ^3.3.18
+  source-map-js: ^1.2.2
