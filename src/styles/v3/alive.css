@@ -345,7 +345,7 @@
   /* the bottom of the letters sits below the page edge, like a stamp at the foot of the sheet */
   height: calc(var(--fw) * 0.74);
   overflow: hidden;
-  --fw: clamp(3.6rem, 16.2vw, 15.5rem);
+  --fw: clamp(3.2rem, 13.8vw, 15rem);
   font-family: var(--font-mark);
   font-size: var(--fw);
   font-weight: 300;
@@ -362,7 +362,7 @@
 .v3 .foot-word span {
   display: block;
   /* letterpress: a shade off the paper, a highlight under each stroke and a shadow above it */
-  color: #14171e;
+  color: #171b24;
   text-shadow:
     0 1px 0 rgb(255 255 255 / 0.055),
     0 -1px 0 rgb(0 0 0 / 0.65);

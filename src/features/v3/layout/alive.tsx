@@ -45,16 +45,18 @@ export function Alive() {
     if (root.dataset.motion !== "full") return;
     root.dataset.alive = "on";
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          (e.target as HTMLElement).dataset.inview = "";
-          io.unobserve(e.target);
-        }
-      },
-      { rootMargin: "0px 0px -10% 0px", threshold: 0.12 },
-    );
+    const show: IntersectionObserverCallback = (entries, observer) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        (e.target as HTMLElement).dataset.inview = "";
+        observer.unobserve(e.target);
+      }
+    };
+    // most blocks wait until they are a little way in; the last ones on the page (the footer imprint) can never
+    // get that far in, so they play as soon as they show
+    const io = new IntersectionObserver(show, { rootMargin: "0px 0px -10% 0px", threshold: 0.12 });
+    const edge = new IntersectionObserver(show, { threshold: 0 });
+    const docEnd = document.documentElement.scrollHeight - window.innerHeight * 0.25;
 
     const fold = window.innerHeight * 0.92;
     const seen = new Map<Element, number>();
@@ -67,7 +69,8 @@ export function Alive() {
       if (el.getBoundingClientRect().top < fold) return; // already on screen: leave it be
       el.style.setProperty("--i", String(Math.min(i, 6)));
       el.dataset.reveal = "";
-      io.observe(el);
+      const r = el.getBoundingClientRect();
+      (r.top + window.scrollY > docEnd ? edge : io).observe(el);
     });
 
     // a light that follows the pointer inside [data-glow-scope]; each [data-glow] gets coordinates of its own
@@ -93,6 +96,7 @@ export function Alive() {
 
     return () => {
       io.disconnect();
+      edge.disconnect();
       if (fine) document.removeEventListener("pointermove", onMove);
       if (raf) cancelAnimationFrame(raf);
     };
