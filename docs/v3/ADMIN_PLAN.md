@@ -24,6 +24,11 @@ they had arrived, and the inbox lived behind a "Contact" link he never had reaso
   preview (2 Dec): Resend key `codewithsleek-site` (sending only, restricted to `mail.codewithsleek.com`) and
   `ALERTS_TO=hello@codewithsleek.com` on Production + Preview; a test lead was Delivered. Production sends
   alerts once v3 is deployed there (it still runs v2's code until then).
+- **5b built and on the v3 preview (2 Dec 2026):** graphite rail with drawn icons and the beam on the active
+  item; dated top bar with the bell; Overview rebuilt (greeting, leads 30 days vs previous 30, Needs your
+  attention, linked figures, recent activity); `admin.css` re-skins every existing screen; v3 sign-in page.
+  Checked signed in (preview-only test admin) on all 8 screens at 1440 and 390: no console errors.
+  Media uploads are off on previews only (Cloudinary keys are Production-only).
 - Previews write to their own Neon branch, not the live database (a test sent on a preview never reached the
   live inbox).
 
