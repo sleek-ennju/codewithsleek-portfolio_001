@@ -66,7 +66,7 @@ function Fields({
         </select>
       </label>
       <label>
-        Heading <span>(optional)</span>
+        Heading <small>optional</small>
         <input name="title" defaultValue={active.title} maxLength={120} />
       </label>
       <label className="admin-form-wide">

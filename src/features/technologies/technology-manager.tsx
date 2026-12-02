@@ -53,7 +53,7 @@ function Fields({ technology, state }: { technology?: Technology; state: Technol
         {state.errors?.category?.[0] && <span>{state.errors.category[0]}</span>}
       </label>
       <label className="admin-form-wide">
-        Icon reference <span>(optional)</span>
+        Icon reference <small>optional</small>
         <input
           name="icon"
           defaultValue={active.icon ?? ""}
