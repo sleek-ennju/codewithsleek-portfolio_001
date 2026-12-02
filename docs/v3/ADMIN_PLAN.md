@@ -53,6 +53,21 @@ they had arrived, and the inbox lived behind a "Contact" link he never had reaso
   their score while the number counts up, Overview bars grow in, pages rise in block by block (`alive.css`).
   Round 3: the sign-in glow toned right down, and sign-in fits one viewport at any window height.
   **5d signed off by Emmanuel, 2 Dec 2026.** Next: launch (phases 6–7).
+- **Launched 2 Dec 2026 (v3 live on www.codewithsleek.com):** the launch gate's `pnpm audit --prod` found 6 critical
+  advisories (unauthenticated RCE in Next.js 16.2.x image optimisation and `use cache`), so Next went to 16.4.6,
+  zod 4.6.7, Prisma 7.10.1, with pnpm overrides for patched build-time deps: audit clean. `master` fast-forwarded
+  to v3 (`3264d53`); the production build applied `enquiries_and_notifications` and `admin_security` to the live
+  database. `security-test.mjs` passes against www.codewithsleek.com; pages index/follow, no console errors.
+  Rollback target if ever needed: the v2 deployment `qitxveupd` (the migrations are additive, so v2 still runs).
+  Production env: every key the code reads is on Production; `PUBLIC_ORIGIN` unset, links fall back to
+  `https://www.codewithsleek.com`. Vercel team is on Hobby (non-commercial terms): Pro is Emmanuel's call.
+  **Still Emmanuel's:** sign in and set up two-step straight away; a real enquiry and a real forgot-password
+  email; phone QA; Search Console sitemap; delete the old TEST enquiries.
+- **Namecheap hosting (Stellar) lapsed 30 Nov 2026, in grace:** it carries the domain's DNS (Namecheap Web Hosting
+  DNS), the hello@/emmanuel@/billing@ mailboxes and the forwarders. Namecheap suspends and cancels shared plans 7
+  days after the billing date (about 7 Dec). Emmanuel renews by Monday 7 Dec. A full cPanel backup was taken
+  2 Dec (mailboxes, forwarders, DNS zone) and is in his Downloads folder. Mail: hello@ and billing@ forward to
+  emmanuel@, which forwards to codewithsleek@gmail.com.
 - Previews write to their own Neon branch, not the live database (a test sent on a preview never reached the
   live inbox).
 
