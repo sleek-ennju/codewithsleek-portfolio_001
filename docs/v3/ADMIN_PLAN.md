@@ -48,6 +48,11 @@ they had arrived, and the inbox lived behind a "Contact" link he never had reaso
   panel (ice-to-electric gradient, halo, the beam traces it once). Projects as image cards; audits as score
   rings; Media, Testimonials, Technologies, Settings restyled; the frosted top bar no longer ghosts the page.
   Sign out everywhere now asks for a second tap.
+  Round 2 (Emmanuel's review): more room in the enquiry pane (header stacks, time on its own line), the rail
+  grouped Content / Site with lighter type and an account card, audit rings bright and centred that sweep to
+  their score while the number counts up, Overview bars grow in, pages rise in block by block (`alive.css`).
+  Round 3: the sign-in glow toned right down, and sign-in fits one viewport at any window height.
+  **5d signed off by Emmanuel, 2 Dec 2026.** Next: launch (phases 6–7).
 - Previews write to their own Neon branch, not the live database (a test sent on a preview never reached the
   live inbox).
 
