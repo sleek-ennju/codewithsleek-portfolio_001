@@ -63,7 +63,7 @@ they had arrived, and the inbox lived behind a "Contact" link he never had reaso
 
 ## Decisions (Emmanuel, 2 December 2026)
 
-1. **Email alerts: Resend**, account in Emmanuel's name; `codewithsleek.com` verified on a `send.` subdomain.
+1. **Email alerts: Resend**, account in Emmanuel's name; `mail.codewithsleek.com` already verified in Resend (DNS at Namecheap, eu-west-1, Forge ready).
    He creates the account and says where the DNS is managed; until then the bell and Overview carry every alert.
 2. **Migrations run automatically on every Vercel build** (`prisma migrate deploy` before `next build`):
    previews migrate their own Neon branch; production migrates when v3 is deployed there.

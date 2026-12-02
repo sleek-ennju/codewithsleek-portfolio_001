@@ -56,7 +56,7 @@ async function sendAlertEmail(mail: AlertEmail) {
   const key = process.env.RESEND_API_KEY;
   const to = process.env.ALERTS_TO;
   if (!key || !to) return false; // not set up yet: the bell still has it
-  const from = process.env.ALERTS_FROM || "CodeWithSleek alerts <alerts@send.codewithsleek.com>";
+  const from = process.env.ALERTS_FROM || "CodeWithSleek alerts <alerts@mail.codewithsleek.com>";
   // links are built from PUBLIC_ORIGIN, never from a request's host (security brief)
   const url = `${publicOrigin()}${mail.cta.path}`;
 
