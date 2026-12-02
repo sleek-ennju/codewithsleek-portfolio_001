@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { getAdminSession } from "@/server/security/admin-session";
 import { getDb } from "@/server/db";
 import { destroyPortfolioImage, uploadPortfolioImage } from "@/server/cloudinary";
 
@@ -13,8 +13,8 @@ function sameOrigin(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const session = await auth();
-  if (!session?.user || session.user.role !== "ADMIN")
+  const session = await getAdminSession();
+  if (!session)
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   if (!sameOrigin(request))
     return Response.json({ error: "Invalid request origin" }, { status: 403 });

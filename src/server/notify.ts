@@ -48,14 +48,27 @@ export async function notify(input: {
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
+/**
+ * The site's own address for links in emails. Never taken from a request's Host header (reset-link poisoning):
+ * PUBLIC_ORIGIN when set; on a preview, Vercel's own branch URL (set by Vercel, not by the visitor).
+ */
 export function publicOrigin() {
-  return (process.env.PUBLIC_ORIGIN || "https://www.codewithsleek.com").replace(/\/$/, "");
+  if (process.env.PUBLIC_ORIGIN) return process.env.PUBLIC_ORIGIN.replace(/\/$/, "");
+  if (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_BRANCH_URL) return `https://${process.env.VERCEL_BRANCH_URL}`;
+  return "https://www.codewithsleek.com";
 }
 
 async function sendAlertEmail(mail: AlertEmail) {
-  const key = process.env.RESEND_API_KEY;
   const to = process.env.ALERTS_TO;
-  if (!key || !to) return false; // not set up yet: the bell still has it
+  if (!to) return false; // not set up yet: the bell still has it
+  return sendEmail({ ...mail, to });
+}
+
+/** A branded transactional email (alerts, password resets). Returns whether Resend accepted it. */
+export async function sendEmail(mail: AlertEmail & { to: string }) {
+  const key = process.env.RESEND_API_KEY;
+  const to = mail.to;
+  if (!key) return false;
   const from = process.env.ALERTS_FROM || "CodeWithSleek alerts <alerts@mail.codewithsleek.com>";
   // links are built from PUBLIC_ORIGIN, never from a request's host (security brief)
   const url = `${publicOrigin()}${mail.cta.path}`;

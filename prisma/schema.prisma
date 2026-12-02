@@ -49,15 +49,46 @@ enum AuditStatus {
 }
 
 model User {
-  id           String     @id @default(cuid())
-  email        String     @unique
-  name         String
-  passwordHash String
-  role         UserRole   @default(ADMIN)
-  active       Boolean    @default(true)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-  auditLogs    AuditLog[]
+  id                 String          @id @default(cuid())
+  email              String          @unique
+  name               String
+  passwordHash       String
+  role               UserRole        @default(ADMIN)
+  active             Boolean         @default(true)
+  /// authenticator (TOTP) secret, AES-256-GCM encrypted with a key derived from AUTH_SECRET
+  totpSecret         String?
+  /// a secret being set up, kept until the first code confirms it
+  totpPending        String?
+  totpEnabledAt      DateTime?
+  /// the last 30-second step accepted, so a code can never be used twice
+  totpLastStep       Int?
+  /// sessions signed in before this moment are refused ("sign out everywhere", password changes)
+  sessionsValidAfter DateTime        @default(now())
+  passwordChangedAt  DateTime?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  auditLogs          AuditLog[]
+  passwordResets     PasswordReset[]
+}
+
+/// One-time password reset links: only the SHA-256 of the token is stored; expires, used once, on submit only.
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+/// Fixed-window rate limits (sign-in, codes, resets, enquiries). Key = what + who, e.g. "signin:ip:1.2.3.4".
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
 }
 
 model Project {

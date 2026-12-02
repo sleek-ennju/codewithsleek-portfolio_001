@@ -5,6 +5,7 @@ import { after } from "next/server";
 
 import { classifyEnquiry } from "@/features/enquiries/classify";
 import { notify } from "@/server/notify";
+import { clientIp, hit, HOUR } from "@/server/security/rate-limit";
 
 import { getDb } from "@/server/db";
 import { enquirySchema, type EnquiryState, type EnquiryValues } from "./schema";
@@ -40,6 +41,11 @@ export async function submitEnquiry(_state: EnquiryState, formData: FormData): P
       errors: parsed.error.flatten().fieldErrors as EnquiryState["errors"],
       values,
     };
+  }
+
+  // 5 enquiries per hour per IP: enough for any person, a wall for a script
+  if (!(await hit(`start:ip:${await clientIp()}`, 5, HOUR))) {
+    return { status: "error", message: "Too many messages from this connection. Please try again in an hour, or email us directly.", values };
   }
 
   const startedAt = Number(formData.get("started") ?? 0);

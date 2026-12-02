@@ -69,6 +69,14 @@ they had arrived, and the inbox lived behind a "Contact" link he never had reaso
 - **Rate limits** on sign-in, reset, TOTP and `/start` (Postgres counter table: no new service).
 - The security rules block in `CLAUDE.md`, and `scripts/security-test.mjs` run before launch.
 
+### 5d. Polish after 5c (Emmanuel's review of the 5b preview, 2 Dec 2026)
+- **Sign-in page:** the logo "struggles to shine" in the graphite panel (navy mark on near-black). Give the mark
+  real light: the lit gradient or the 3D mark, a stronger glow, better contrast.
+- **Individual admin pages:** a more modern look per screen (Projects, Media, Audits, Testimonials,
+  Technologies, Settings), beyond the shared re-skin.
+- **Enquiries readability first:** that is where clients' important information lands. Clearer hierarchy,
+  scannable rows, the message and answers easy to read at a glance.
+
 ## Decisions (Emmanuel, 2 December 2026)
 
 1. **Email alerts: Resend**, account in Emmanuel's name; `mail.codewithsleek.com` already verified in Resend (DNS at Namecheap, eu-west-1, Forge ready).

@@ -1,12 +1,12 @@
-import { auth } from "@/auth";
+import { getAdminSession } from "@/server/security/admin-session";
 import { destroyPortfolioImage } from "@/server/cloudinary";
 import { getDb } from "@/server/db";
 
 export const runtime = "nodejs";
 
 export async function DELETE(request: Request, context: { params: Promise<{ mediaId: string }> }) {
-  const session = await auth();
-  if (!session?.user || session.user.role !== "ADMIN")
+  const session = await getAdminSession();
+  if (!session)
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   const origin = request.headers.get("origin");
   if (origin && new URL(origin).host !== request.headers.get("host"))

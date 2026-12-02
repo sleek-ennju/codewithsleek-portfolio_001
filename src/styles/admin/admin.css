@@ -779,6 +779,128 @@
   color: var(--a-on-dark-2);
 }
 
+/* ── sign-in steps, reset pages ── */
+.adm-login-single {
+  grid-template-columns: 1fr;
+}
+.adm-login-notice {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.65rem;
+  background: color-mix(in oklab, var(--a-green) 10%, white);
+  color: var(--a-green);
+  font-size: 0.9rem;
+}
+.adm-login-alt {
+  margin: 1.1rem 0 0;
+  font-size: 0.9rem;
+}
+.adm-login-alt a,
+.adm-login-done a {
+  color: var(--a-blue);
+}
+.adm-login-done {
+  margin-top: 2rem;
+  color: var(--a-ink-2);
+  line-height: 1.6;
+}
+.adm-login-done strong {
+  color: var(--a-ink);
+  font-weight: 500;
+}
+.adm-step-lead,
+.adm-setup-lead {
+  margin: 0 0 1.25rem;
+  color: var(--a-ink-2);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+.adm-step-lead strong,
+.adm-setup-lead strong {
+  color: var(--a-ink);
+  font-weight: 500;
+}
+.adm-setup {
+  margin-bottom: 1.25rem;
+}
+.adm-qr {
+  display: block;
+  width: 180px;
+  height: 180px;
+  padding: 10px;
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--a-line), var(--a-shadow);
+  image-rendering: pixelated;
+}
+.adm-setup-key {
+  margin: 0.9rem 0 0;
+  color: var(--a-ink-3);
+  font-size: 0.85rem;
+}
+.adm-setup-key code {
+  display: inline-block;
+  margin-top: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.4rem;
+  background: var(--a-mist);
+  color: var(--a-ink);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  user-select: all;
+}
+.adm-step-two input[name="code"] {
+  font-size: 1.4rem;
+  letter-spacing: 0.35em;
+  text-align: center;
+}
+
+/* ── Settings: your account ── */
+.adm-account-panel h2 {
+  margin: 0 0 1rem;
+}
+.adm-account-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+  margin: 0 0 1.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--a-line);
+}
+.adm-account-facts dt {
+  color: var(--a-ink-3);
+  font-size: 0.8rem;
+}
+.adm-account-facts dd {
+  margin: 0.15rem 0 0;
+  font-weight: 500;
+}
+.adm .adm-subhead {
+  margin: 0 0 0.9rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.adm-signout-all {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--a-line);
+}
+.adm-signout-all p {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--a-ink-2);
+  font-size: 0.9rem;
+}
+.adm-signout-all form {
+  margin: 0;
+}
+
 /* ── tablets and phones: the rail gives way to v2's slide-out menu ── */
 @media (max-width: 980px) {
   .admin-shell.adm {

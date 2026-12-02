@@ -1,14 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { auth } from "@/auth";
+import { getAdminSession } from "@/server/security/admin-session";
 import { getDb } from "@/server/db";
 
 export const dynamic = "force-dynamic";
 
 async function isAdmin() {
-  const session = await auth();
-  return session?.user?.role === "ADMIN";
+  return (await getAdminSession()) !== null;
 }
 
 /** The bell: unread count and the latest 30 notifications. Admin only. */
