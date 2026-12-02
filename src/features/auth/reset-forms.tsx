@@ -37,6 +37,8 @@ function matches(e: React.FormEvent<HTMLFormElement>) {
 /** Forgot password: the same answer whether or not the email has an account. */
 export function ForgotForm() {
   const [state, action] = useActionState<ResetRequestState, FormData>(requestPasswordReset, {});
+  // React resets a form after its action; keep what was typed so a mistake is a fix, not a retype
+  const [email, setEmail] = useState("");
   useActionToast(state, () => (state.error ? { tone: "error", title: "Check the email address", description: state.error } : null));
   if (state.done) {
     return (
@@ -54,7 +56,16 @@ export function ForgotForm() {
   return (
     <form action={action} className="admin-login-form">
       <label htmlFor="reset-email">Admin email</label>
-      <input id="reset-email" name="email" type="email" autoComplete="username" required />
+      <input
+        id="reset-email"
+        name="email"
+        type="email"
+        autoComplete="username"
+        required
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        aria-invalid={state.error ? true : undefined}
+      />
       <Submit idle="Send the reset link" busy="Sending…" />
       <p className="adm-login-alt">
         <Link href="/admin/login">Back to sign in</Link>

@@ -130,7 +130,7 @@
   height: 1.25rem;
   margin-top: 0.05rem;
   fill: none;
-  stroke-width: 1.6;
+  stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -146,7 +146,7 @@
 .adm-toast-icon circle {
   fill: currentColor;
   stroke: none;
-  opacity: 0.12;
+  opacity: 0.2;
 }
 .adm-toast[data-tone="success"] .adm-toast-icon {
   color: #4ade9c;
