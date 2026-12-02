@@ -568,3 +568,102 @@
     animation: none;
   }
 }
+
+/* ── sign-in, round 3 (Emmanuel, 2 Dec 2026): the mark pops on its own colour, the glow only a hint;
+   and the whole screen fits one viewport (sizes follow the window's height, nothing to scroll) ── */
+.adm-login-aside {
+  background:
+    radial-gradient(55% 45% at 50% 46%, rgb(31 91 255 / 0.14), rgb(31 91 255 / 0) 70%),
+    linear-gradient(180deg, #0c0f16, #07090d);
+}
+.adm-login-aside .adm-login-mark {
+  filter: drop-shadow(0 0 10px rgb(47 125 255 / 0.22)) drop-shadow(0 24px 40px rgb(0 0 0 / 0.45));
+}
+.lit-halo {
+  opacity: 0.14;
+  animation: lit-breathe-soft 6s ease-in-out 2.4s infinite alternate;
+}
+@keyframes lit-breathe-soft {
+  to {
+    opacity: 0.24;
+  }
+}
+.lit-beam-glow {
+  stroke-width: 150;
+  stroke-opacity: 0.12;
+}
+.lit-beam,
+.lit-beam-glow {
+  animation:
+    lit-draw 1.6s cubic-bezier(0.45, 0, 0.2, 1) 0.3s forwards,
+    lit-rest-soft 1.2s ease 2s forwards;
+}
+@keyframes lit-rest-soft {
+  to {
+    opacity: 0.16;
+  }
+}
+
+.adm-login {
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+}
+.adm-login-panel {
+  max-height: 100svh;
+  padding-block: clamp(1rem, 4vh, 3rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.adm-login h1 {
+  margin-top: clamp(1.1rem, 5vh, 2.75rem);
+  font-size: clamp(1.9rem, 5.2vh, 2.75rem);
+}
+.adm-login-copy {
+  margin-top: clamp(0.35rem, 1vh, 0.7rem);
+  font-size: clamp(0.88rem, 2vh, 1rem);
+}
+.adm-login .admin-login-form {
+  margin-top: clamp(1rem, 3.2vh, 2rem);
+}
+.adm-login .admin-login-form label {
+  margin-bottom: 0.3rem;
+}
+.adm-login .admin-login-form input {
+  min-height: clamp(2.45rem, 5.6vh, 2.9rem);
+  margin-bottom: clamp(0.6rem, 1.8vh, 1.1rem);
+}
+.adm-login .admin-login-form button {
+  min-height: clamp(2.45rem, 5.6vh, 2.9rem);
+}
+.adm-login-alt {
+  margin-top: clamp(0.6rem, 1.6vh, 1.1rem);
+}
+.adm-login-note {
+  margin-top: clamp(0.5rem, 1.4vh, 1.2rem);
+}
+.adm-login-aside {
+  margin: clamp(0.5rem, 1.2vh, 0.75rem);
+  height: calc(100svh - 2 * clamp(0.5rem, 1.2vh, 0.75rem));
+}
+.adm-login-stage {
+  width: min(56%, 24rem, 48vh);
+}
+.adm-login-aside p {
+  font-size: clamp(1.1rem, 3vh, 1.6rem);
+}
+.adm-qr {
+  width: clamp(132px, 22vh, 180px);
+  height: clamp(132px, 22vh, 180px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lit-halo,
+  .lit-beam,
+  .lit-beam-glow {
+    animation: none;
+  }
+  .lit-beam,
+  .lit-beam-glow {
+    opacity: 0.16;
+  }
+}
