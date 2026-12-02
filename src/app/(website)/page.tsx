@@ -1,106 +1,53 @@
-import { connection } from "next/server";
+import "@/styles/v3/turn.css";
+import "@/styles/v3/home.css";
 
-import { HomePage } from "@/features/home/home-page";
-import { defaultSiteSettings } from "@/features/settings/schemas";
-import { getDb } from "@/server/db";
 import { getSiteSettings } from "@/features/settings/queries";
+import { HomeSections, type ProofRow } from "@/features/v3/home-sections";
+import { TurnSection } from "@/features/v3/turn/turn-section";
 import { isDatabaseUnavailable, withDatabaseRetry } from "@/server/database-resilience";
+import { getDb } from "@/server/db";
 
-async function loadHomePageData() {
-  const db = getDb();
-  return Promise.all([
-    db.project.findMany({
-      where: { status: "PUBLISHED", featured: true },
-      orderBy: [{ displayOrder: "asc" }, { publishedAt: "desc" }],
-      take: 3,
-      select: {
-        id: true,
-        title: true,
-        slug: true,
-        shortSummary: true,
-        projectType: true,
-        year: true,
-        cardImage: { select: { secureUrl: true, altText: true } },
-        coverImage: { select: { secureUrl: true, altText: true } },
-        socialImage: { select: { secureUrl: true, altText: true } },
-        images: {
-          where: { role: { in: ["story", "gallery"] } },
-          orderBy: [{ role: "desc" }, { position: "asc" }],
-          select: {
-            role: true,
-            position: true,
-            media: { select: { secureUrl: true, altText: true } },
-          },
-        },
-        technologies: {
-          orderBy: { position: "asc" },
-          take: 4,
-          select: { technology: { select: { id: true, name: true } } },
-        },
-      },
-    }),
-    db.performanceAudit.findMany({
-      where: {
-        status: "SUCCEEDED",
-        publicVisible: true,
-        auditedAt: { not: null },
-        project: { status: "PUBLISHED" },
-      },
-      orderBy: { auditedAt: "desc" },
-      take: 3,
-      select: {
-        id: true,
-        strategy: true,
-        performanceScore: true,
-        accessibilityScore: true,
-        bestPracticesScore: true,
-        seoScore: true,
-        auditedAt: true,
-        source: true,
-        project: { select: { title: true, slug: true } },
-      },
-    }),
-    db.testimonial.findMany({
-      where: { published: true, featured: true },
-      orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
-      take: 3,
-      select: {
-        id: true,
-        authorName: true,
-        authorRole: true,
-        quote: true,
-        client: { select: { name: true } },
-        photo: { select: { secureUrl: true, altText: true } },
-        project: { select: { title: true, slug: true } },
-      },
-    }),
-    getSiteSettings(),
-  ]);
-}
+// rebuilt at most hourly; the admin's publish actions can revalidate it sooner
+export const revalidate = 3600;
 
-async function resolveHomePageData(): Promise<Awaited<ReturnType<typeof loadHomePageData>>> {
+async function loadProof(): Promise<ProofRow[]> {
   try {
-    return await withDatabaseRetry(loadHomePageData);
+    return await withDatabaseRetry(() =>
+      getDb().performanceAudit.findMany({
+        where: {
+          status: "SUCCEEDED",
+          publicVisible: true,
+          auditedAt: { not: null },
+          project: { status: "PUBLISHED" },
+        },
+        orderBy: { auditedAt: "desc" },
+        take: 6,
+        select: {
+          id: true,
+          strategy: true,
+          performanceScore: true,
+          accessibilityScore: true,
+          bestPracticesScore: true,
+          seoScore: true,
+          auditedAt: true,
+          source: true,
+          project: { select: { title: true, slug: true } },
+        },
+      }),
+    );
   } catch (error) {
     if (!isDatabaseUnavailable(error)) throw error;
-
-    console.warn("[website:home] Database temporarily unavailable after retries", {
-      code: typeof error === "object" && error && "code" in error ? error.code : undefined,
-    });
-
-    return [[], [], [], defaultSiteSettings];
+    console.warn("[website:home] proof unavailable, the section is hidden");
+    return [];
   }
 }
 
-export default async function Page() {
-  await connection();
-  const [projects, performanceAudits, testimonials, settings] = await resolveHomePageData();
+export default async function Home() {
+  const [proof, settings] = await Promise.all([loadProof(), getSiteSettings()]);
   return (
-    <HomePage
-      projects={projects}
-      performanceAudits={performanceAudits}
-      testimonials={testimonials}
-      settings={settings}
-    />
+    <>
+      <TurnSection />
+      <HomeSections proof={proof} email={settings.contactEmail} bookingUrl={settings.bookingUrl || null} />
+    </>
   );
 }

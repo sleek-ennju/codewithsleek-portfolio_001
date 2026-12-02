@@ -1,0 +1,490 @@
+/* The Turn (docs/v3/SIGNATURE_MOMENT.md). Default = the static layout (reduced motion, no JS): the finished mark,
+   both lines, the work as a grid. html[data-motion="full"] turns on the 460vh section and the sticky stage. */
+
+.turn {
+  position: relative;
+  --intro: 1;
+  --payoff: 0;
+  --cue: 1;
+  --hero-out: 0;
+  --work-in: 0;
+}
+.turn-stage {
+  position: relative;
+  /* the logo box: width and centre (the controller reads the box, never these numbers) */
+  --mark-w: min(46vw, 60svh);
+  --mark-cx: 67%;
+  --mark-cy: 52%;
+}
+.turn-hero {
+  position: relative;
+  min-height: 100svh;
+}
+.mk-box {
+  position: absolute;
+  width: var(--mark-w);
+  aspect-ratio: 10605.3 / 8811.4;
+  left: calc(var(--mark-cx) - var(--mark-w) / 2);
+  top: calc(var(--mark-cy) - var(--mark-w) * 0.41543);
+}
+.mk {
+  position: absolute;
+  left: calc(var(--mark-w) * -0.14);
+  top: calc(var(--mark-w) * -0.14);
+  width: calc(var(--mark-w) * 1.28);
+  max-width: none;
+  height: auto;
+  overflow: visible;
+}
+.mk-base {
+  fill: #18238a;
+  stroke: color-mix(in oklab, #19c6ff 55%, transparent);
+  stroke-width: 16;
+  stroke-linejoin: round;
+}
+.mk-beam,
+.mk-beam-glow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+.mk-beam {
+  stroke: #19c6ff;
+  stroke-width: 62;
+}
+.mk-beam-glow {
+  stroke: #0684ff;
+  stroke-width: 300;
+  opacity: 0;
+}
+.turn-canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.turn-canvas canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* turn markers on the beam's corners */
+.turn-marker {
+  --on: 0;
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--cyan);
+  background: color-mix(in oklab, var(--navy) 80%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--cyan) 70%, transparent),
+    0 0 24px -4px var(--cyan);
+  opacity: var(--on);
+  scale: calc(0.6 + 0.4 * var(--on));
+  pointer-events: none;
+}
+.turn-marker[data-turn="0"] {
+  translate: -125% -50%;
+}
+.turn-marker[data-turn="1"] {
+  translate: 25% -50%;
+}
+.turn-marker[data-turn="2"] {
+  translate: -110% -20%;
+}
+
+/* copy */
+.turn-copy {
+  position: absolute;
+  left: max(4vw, calc((100vw - 80rem) / 2));
+  top: 50%;
+  translate: 0 -46%;
+  width: min(40vw, 36rem);
+  opacity: calc(1 - var(--hero-out));
+}
+.turn-title {
+  font-size: clamp(2.6rem, min(5.2vw, 9.4svh), 5.75rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+.turn-title > span {
+  display: block;
+}
+.turn-title em {
+  font-style: normal;
+  color: var(--cyan);
+}
+.turn-title-b {
+  margin-top: 0.15em;
+}
+.turn-lede {
+  margin-top: 1.5rem;
+  max-width: 36ch;
+  color: var(--text-2);
+  font-size: clamp(0.98rem, 1.1vw, 1.08rem);
+}
+.turn-steps {
+  margin-top: 1.75rem;
+  display: grid;
+  gap: 0.15rem;
+  border-top: 1px solid var(--line);
+}
+.turn-steps li {
+  --on: 1;
+  display: grid;
+  grid-template-columns: 2.25rem 6.5rem 1fr;
+  align-items: baseline;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+  opacity: calc(0.42 + 0.58 * var(--on));
+}
+.turn-step-n {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: color-mix(in oklab, var(--cyan) calc(var(--on) * 100%), var(--text-3));
+}
+.turn-steps strong {
+  font-weight: 600;
+}
+.turn-step-line {
+  color: var(--text-2);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.turn-actions {
+  margin-top: 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.turn-cue {
+  display: none;
+}
+
+/* work */
+.turn-work {
+  position: relative;
+  padding: 8rem 0 6rem;
+}
+.turn-work-head {
+  width: var(--wrap);
+  margin: 0 auto 2rem;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+}
+.turn-work-head h2 {
+  font-size: clamp(1.9rem, 3.6vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.turn-grid {
+  width: var(--wrap);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+.turn-slot {
+  aspect-ratio: 16 / 10;
+}
+.turn-card {
+  --img: 1;
+  --label: 1;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.turn-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  opacity: var(--img);
+  transition: scale var(--dur-3) var(--ease-out);
+}
+.turn-card-label {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 0.1rem;
+  padding: 3.5rem 1.25rem 1.1rem;
+  background: linear-gradient(to top, color-mix(in oklab, var(--ink) 92%, transparent), transparent);
+  opacity: var(--label);
+  translate: 0 calc((1 - var(--label)) * 12px);
+}
+.turn-card-label strong {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.turn-card-label span {
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+@media (hover: hover) {
+  .turn-card:hover img {
+    scale: 1.03;
+  }
+}
+
+/* ── full mode: one sticky stage, everything driven by the controller ── */
+html[data-motion="full"] .turn {
+  height: 460vh;
+}
+html[data-motion="full"] .turn-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  contain: layout paint;
+}
+html[data-motion="full"] .turn-hero,
+html[data-motion="full"] .turn-work {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+html[data-motion="full"] .turn-title {
+  display: grid;
+}
+html[data-motion="full"] .turn-title > span {
+  grid-area: 1 / 1;
+  align-self: end;
+}
+html[data-motion="full"] .turn-title-a {
+  opacity: var(--intro);
+  translate: 0 calc((1 - var(--intro)) * -0.25em);
+}
+html[data-motion="full"] .turn-title-b {
+  margin-top: 0;
+  opacity: var(--payoff);
+  translate: 0 calc((1 - var(--payoff)) * 0.3em);
+}
+html[data-motion="full"] .turn-actions {
+  opacity: var(--payoff);
+  translate: 0 calc((1 - var(--payoff)) * 10px);
+}
+html[data-motion="full"]:not([data-turned]) .turn-actions {
+  visibility: hidden;
+}
+html[data-motion="full"] .turn-copy {
+  pointer-events: none;
+}
+html[data-motion="full"] .turn-copy a {
+  pointer-events: auto;
+}
+html[data-motion="full"] .turn-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 1.75rem;
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  color: var(--text-3);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  opacity: calc(var(--cue) * (1 - var(--hero-out)));
+}
+html[data-motion="full"] .turn-cue i {
+  width: 1px;
+  height: 2.5rem;
+  background: linear-gradient(var(--cyan), transparent);
+  transform-origin: top;
+  animation: cue 2.2s var(--ease-in-out) infinite;
+}
+@keyframes cue {
+  0% {
+    transform: scaleY(0);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+html[data-motion="full"] .turn-work {
+  padding: calc(var(--nav-h) + 6svh) 0 0;
+  pointer-events: none;
+}
+html[data-motion="full"] .turn-work-head {
+  opacity: var(--work-in);
+  translate: 0 calc((1 - var(--work-in)) * 14px);
+}
+html[data-motion="full"] .turn-work-head a {
+  pointer-events: auto;
+}
+html[data-motion="full"] .turn-grid {
+  width: min(var(--wrap), 70rem, calc((100svh - var(--nav-h) - 6svh - 11rem) * 1.6 + 1.5rem));
+}
+html[data-motion="full"] .turn-slot {
+  visibility: hidden;
+}
+html[data-motion="full"] .turn-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  visibility: visible; /* the empty slots are hidden; the cards must stay focusable */
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  will-change: transform, clip-path;
+}
+/* a focused card is always visible, even mid-morph */
+html[data-motion="full"] .turn[data-live] .turn-card:focus-visible {
+  opacity: 1 !important;
+}
+/* before the controller has measured, nothing shows (no flash of cards in the corner) */
+html[data-motion="full"] .turn:not([data-live]) .turn-card {
+  visibility: hidden !important;
+}
+
+/* static: the finished, lit mark */
+html:not([data-motion="full"]) .mk-piece {
+  transform: none !important;
+  opacity: 1 !important;
+}
+html:not([data-motion="full"]) .mk-lit {
+  opacity: 1 !important;
+}
+html:not([data-motion="full"]) .mk-beam {
+  stroke-dashoffset: 0;
+  opacity: 0.3;
+}
+html:not([data-motion="full"]) .mk-head {
+  display: none;
+}
+html:not([data-motion="full"]) .turn-steps li {
+  --on: 1;
+}
+
+/* ── phones ── */
+@media (max-width: 760px) {
+  .turn-stage {
+    --mark-w: min(78vw, 38svh);
+    --mark-cx: 50%;
+    --mark-cy: calc(var(--nav-h) + 23svh);
+  }
+  .turn-copy {
+    left: 5vw;
+    right: 5vw;
+    width: auto;
+    top: auto;
+    bottom: max(3svh, 1.25rem);
+    translate: none;
+  }
+  .turn-title {
+    font-size: clamp(2.15rem, 10.4vw, 3rem);
+  }
+  .turn-lede {
+    margin-top: 0.9rem;
+    font-size: 0.94rem;
+  }
+  .turn-steps {
+    margin-top: 1rem;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    border: 0;
+  }
+  .turn-steps li {
+    grid-template-columns: auto 1fr;
+    gap: 0.4rem;
+    padding: 0.5rem 0 0;
+    border-bottom: 0;
+    border-top: 2px solid color-mix(in oklab, var(--cyan) calc(var(--on) * 100%), var(--line));
+    font-size: 0.85rem;
+  }
+  .turn-step-line {
+    display: none;
+  }
+  .turn-actions {
+    margin-top: 1rem;
+  }
+  .turn-actions .btn {
+    flex: 1;
+  }
+  html[data-motion="full"] .turn {
+    height: 400vh;
+  }
+  html[data-motion="full"] .turn-copy {
+    padding-bottom: 0;
+  }
+  html[data-motion="full"] .turn-cue {
+    display: none;
+  }
+  /* on phones the lede and the buttons share one slot: the lede gives way to the buttons at the payoff */
+  html[data-motion="full"] .turn-copy {
+    display: grid;
+    grid-template-areas: "title" "swap" "steps";
+  }
+  html[data-motion="full"] .turn-title {
+    grid-area: title;
+  }
+  html[data-motion="full"] .turn-lede {
+    grid-area: swap;
+    opacity: var(--intro);
+  }
+  html[data-motion="full"] .turn-actions {
+    grid-area: swap;
+    align-self: center;
+  }
+  html[data-motion="full"] .turn-steps {
+    grid-area: steps;
+  }
+  .turn-marker {
+    width: 1.7rem;
+    height: 1.7rem;
+    font-size: 0.6rem;
+  }
+  .turn-work {
+    padding-top: 5rem;
+  }
+  .turn-grid {
+    gap: 0.75rem;
+  }
+  .turn-slot {
+    aspect-ratio: 9 / 14;
+  }
+  html[data-motion="full"] .turn-work {
+    padding-top: calc(var(--nav-h) + 3svh);
+  }
+  html[data-motion="full"] .turn-work-head {
+    margin-bottom: 1.25rem;
+  }
+  html[data-motion="full"] .turn-grid {
+    width: min(92vw, calc((100svh - var(--nav-h) - 3svh - 6.5rem - 0.75rem) * 9 / 14 + 0.75rem));
+  }
+  .turn-card-label {
+    padding: 2.5rem 0.75rem 0.7rem;
+  }
+  .turn-card-label strong {
+    font-size: 0.95rem;
+  }
+  .turn-card-label span {
+    display: none;
+  }
+}

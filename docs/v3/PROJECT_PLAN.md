@@ -30,10 +30,10 @@ deploy with `SITE_NOINDEX=1`. Brand: [BRAND_DOSSIER.md](BRAND_DOSSIER.md). Hero:
 | # | Phase | Status |
 | --- | --- | --- |
 | 0 | Discovery: logo kit pulled from Drive, mark analysed, contrast measured, dossier written | ✅ 2 Dec 2026 |
-| 1 | Plan + signature moment candidates | ✅ 2 Dec 2026 · waiting on Emmanuel's pick |
-| 2 | Foundations: `v3` branch, tokens, Poppins, layout, nav + footer, image variant pipeline, SEO graph | |
-| 3 | The Turn: piece extrusion + gap centreline build script, worker renderer, SVG fallback, scroll chapters | |
-| 4 | Work index + case-study template (reads the existing database), Proof ledger, Founder, `/start` form | |
+| 1 | Plan + signature moment candidates | ✅ 2 Dec 2026 · A + C locked by Emmanuel |
+| 2 | Foundations: `v3` branch, tokens, Poppins, layout, nav + footer, image variant pipeline, SEO graph | ✅ 2 Dec 2026 · v2 pages kept in `(legacy)` until phase 4 |
+| 3 | The Turn: piece extrusion + gap centreline build script, worker renderer, SVG fallback, scroll chapters | ✅ 2 Dec 2026 · A + C running on 3D and SVG tiers, phone + desktop, reduced motion; Lighthouse mobile (local, prod build) 91–92 / 100 / 96 / 100, CLS 0 |
+| 4 | Work index + case-study template (reads the existing database), Proof ledger, Founder, `/start` form | Home sections done (more work, what we build, process, proof, founder, start); `/work`, case studies, `/founder`, `/start` to do |
 | 5 | Admin to flagship standard: TOTP, forgot password, sign out other devices, enquiries inbox, notifications bell + email alerts, Overview | |
 | 6 | QA: screenshots at 390 / 768 / 1280 / 1440, Lighthouse mobile ≥ 90 on every page, security tests | |
 | 7 | Launch: switch production, Search Console sitemap, redirects check, lessons + stack register | |
