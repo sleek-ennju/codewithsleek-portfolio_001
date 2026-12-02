@@ -1,0 +1,570 @@
+/* CodeWithSleek admin, 5d round 2 (Emmanuel's review, 2 Dec 2026): the enquiry pane given room, the rail
+   reworked, brighter audit rings that sweep to their score, and pages that come alive on load. Loaded last.
+   Every motion here is an entrance that plays once and settles; reduced motion shows the finished state. */
+
+/* ── numbers that count up ── */
+@property --n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --p {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.adm-count {
+  --n: var(--to);
+  counter-reset: n var(--n);
+  animation: adm-count 1100ms cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms) backwards;
+}
+.adm-count::after {
+  content: counter(n);
+}
+@keyframes adm-count {
+  from {
+    --n: 0;
+  }
+}
+
+/* ── pages rise in: each block a beat after the last ── */
+.adm .admin-main > *,
+.adm-project-grid > li,
+.adm .admin-audit-list > article,
+.adm-kpis > a,
+.adm .admin-media-grid > article,
+.enq-rows > li {
+  animation: adm-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.adm .admin-main > :nth-child(2) {
+  animation-delay: 70ms;
+}
+.adm .admin-main > :nth-child(3) {
+  animation-delay: 140ms;
+}
+.adm .admin-main > :nth-child(4) {
+  animation-delay: 210ms;
+}
+.adm .admin-main > :nth-child(n + 5) {
+  animation-delay: 280ms;
+}
+.adm-project-grid > li:nth-child(1),
+.adm .admin-audit-list > article:nth-child(1),
+.adm-kpis > a:nth-child(1),
+.adm .admin-media-grid > article:nth-child(1),
+.enq-rows > li:nth-child(1) {
+  animation-delay: 120ms;
+}
+.adm-project-grid > li:nth-child(2),
+.adm .admin-audit-list > article:nth-child(2),
+.adm-kpis > a:nth-child(2),
+.adm .admin-media-grid > article:nth-child(2),
+.enq-rows > li:nth-child(2) {
+  animation-delay: 170ms;
+}
+.adm-project-grid > li:nth-child(3),
+.adm .admin-audit-list > article:nth-child(3),
+.adm-kpis > a:nth-child(3),
+.adm .admin-media-grid > article:nth-child(3),
+.enq-rows > li:nth-child(3) {
+  animation-delay: 220ms;
+}
+.adm-project-grid > li:nth-child(4),
+.adm .admin-audit-list > article:nth-child(4),
+.adm-kpis > a:nth-child(4),
+.adm .admin-media-grid > article:nth-child(4),
+.enq-rows > li:nth-child(4) {
+  animation-delay: 270ms;
+}
+.adm-project-grid > li:nth-child(n + 5),
+.adm .admin-audit-list > article:nth-child(n + 5),
+.adm .admin-media-grid > article:nth-child(n + 5),
+.enq-rows > li:nth-child(n + 5) {
+  animation-delay: 320ms;
+}
+@keyframes adm-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+/* ── Overview: the bars grow in, left to right, then answer to the cursor ── */
+.adm-bars span {
+  transform-origin: 50% 100%;
+  animation: adm-bar 700ms cubic-bezier(0.22, 1, 0.36, 1) calc(250ms + var(--i, 0) * 22ms) backwards;
+  transition:
+    filter 160ms,
+    background-color 160ms;
+}
+@keyframes adm-bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media (hover: hover) {
+  .adm-bars span:hover {
+    filter: brightness(1.25);
+    background: var(--a-line-2);
+  }
+  .adm-bars span[data-on]:hover {
+    background: linear-gradient(to top, #0a5cf0, #19c6ff);
+  }
+}
+.adm-bars span[data-on]:last-child,
+.adm-bars span[data-on]:nth-last-child(-n + 3) {
+  box-shadow: 0 0 12px -2px rgb(47 125 255 / 0.55);
+}
+.adm-kpis a {
+  transition:
+    border-color 200ms var(--a-ease),
+    translate 220ms var(--a-ease),
+    box-shadow 220ms var(--a-ease);
+}
+@media (hover: hover) {
+  .adm-kpis a:hover {
+    translate: 0 -2px;
+    box-shadow: 0 16px 30px -22px rgb(11 15 26 / 0.35);
+  }
+}
+
+/* ── audit rings: bright, centred, and they sweep to their score ── */
+.adm .admin-audit-list dl {
+  gap: 0.6rem;
+}
+.adm-ring {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.95rem 0.4rem 0.85rem;
+  border-radius: 0.9rem;
+  background: color-mix(in oklab, var(--ring-soft) 55%, white);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ring) 14%, transparent);
+}
+.adm-ring[data-tone="good"] {
+  --ring: #12b76a;
+  --ring-2: #3ddc97;
+  --ring-ink: #067647;
+  --ring-soft: #ecfdf3;
+}
+.adm-ring[data-tone="ok"] {
+  --ring: #f79009;
+  --ring-2: #fdb022;
+  --ring-ink: #b54708;
+  --ring-soft: #fffaeb;
+}
+.adm-ring[data-tone="poor"] {
+  --ring: #f04438;
+  --ring-2: #ff7a6b;
+  --ring-ink: #b42318;
+  --ring-soft: #fef3f2;
+}
+.adm-ring[data-tone="none"] {
+  --ring: #d3d7e0;
+  --ring-2: #d3d7e0;
+  --ring-ink: var(--a-ink-3);
+  --ring-soft: var(--a-mist);
+}
+.adm-ring dt {
+  margin: 0;
+  color: var(--a-ink-2);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+}
+.adm .adm-ring dd {
+  margin: 0;
+}
+.adm-ring-dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  aspect-ratio: 1;
+}
+.adm-ring-dial > * {
+  grid-area: 1 / 1;
+}
+.adm-ring-dial svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* start at twelve o'clock; the sweep turns a quarter more on its way in */
+  rotate: -90deg;
+  animation: adm-ring-turn 1300ms cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms) backwards;
+}
+.adm-ring circle {
+  fill: none;
+  stroke-width: 5.5;
+}
+.adm-ring .adm-ring-track {
+  stroke: color-mix(in oklab, var(--ring) 16%, white);
+}
+.adm-ring .adm-ring-value {
+  --p: var(--to);
+  stroke: var(--ring);
+  stroke-linecap: round;
+  stroke-dasharray: var(--p) 100;
+  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--ring) 45%, transparent));
+  /* runs a touch past its score, then settles */
+  animation: adm-ring-fill 1300ms cubic-bezier(0.3, 1.25, 0.4, 1) var(--delay, 0ms) backwards;
+}
+@keyframes adm-ring-fill {
+  from {
+    --p: 0;
+  }
+}
+@keyframes adm-ring-turn {
+  from {
+    rotate: -180deg;
+  }
+}
+.adm-ring-dial .adm-count,
+.adm-ring-none {
+  color: var(--ring-ink);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.adm-ring[data-tone="good"] .adm-ring-dial .adm-count {
+  /* a perfect 100 gets a little light of its own */
+  text-shadow: 0 0 14px rgb(18 183 106 / 0.25);
+}
+
+/* ── the rail ── */
+.admin-sidebar.adm-rail {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  gap: 0.9rem;
+  padding: 1.1rem 0.85rem 0.9rem;
+  background:
+    radial-gradient(120% 40% at 0% 0%, rgb(47 125 255 / 0.1), transparent 60%),
+    linear-gradient(180deg, #0f1218, #0b0d12);
+  overflow: hidden;
+}
+.adm-brand {
+  padding: 0.3rem 0.5rem 1.05rem;
+}
+.admin-sidebar.adm-rail .adm-nav {
+  display: grid;
+  align-content: start;
+  gap: 1.1rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0.15rem 0.1rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.admin-sidebar.adm-rail .adm-nav::-webkit-scrollbar {
+  display: none;
+}
+.adm-nav-group {
+  display: grid;
+  gap: 0.12rem;
+}
+.adm-nav-label {
+  margin: 0 0 0.3rem;
+  padding: 0 0.85rem;
+  color: #6c7383;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.admin-sidebar.adm-rail .adm-nav a {
+  min-height: 2.45rem;
+  padding: 0 0.65rem 0 0.85rem;
+  color: #b9bfcb;
+  font-size: 0.9rem;
+  font-weight: 450;
+  letter-spacing: -0.005em;
+}
+.admin-sidebar.adm-rail .adm-nav a .adm-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: #7f8696;
+  transition:
+    color 200ms var(--a-ease),
+    translate 200ms var(--a-ease);
+}
+@media (hover: hover) {
+  .admin-sidebar.adm-rail .adm-nav a:hover {
+    background: rgb(255 255 255 / 0.05);
+    color: #fff;
+  }
+  .admin-sidebar.adm-rail .adm-nav a:hover .adm-icon {
+    color: #c9d6ff;
+    translate: 2px 0;
+  }
+}
+.admin-sidebar.adm-rail .adm-nav a[aria-current="page"] {
+  background: linear-gradient(90deg, rgb(47 125 255 / 0.2), rgb(47 125 255 / 0.04) 85%);
+  box-shadow: inset 0 0 0 1px rgb(47 125 255 / 0.18);
+  color: #fff;
+  font-weight: 500;
+}
+.admin-sidebar.adm-rail .adm-nav a[aria-current="page"] .adm-icon {
+  color: #8fb7ff;
+}
+.adm .nav-count {
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  box-shadow: 0 0 0 3px rgb(47 125 255 / 0.18);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35rem;
+  text-align: center;
+}
+.adm-account {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.7rem;
+  margin: 0 -0.15rem;
+  padding: 0.65rem 0.6rem;
+  border: 0;
+  border-radius: 0.85rem;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+.adm-avatar {
+  grid-row: auto;
+}
+.adm-account-name {
+  display: grid;
+  gap: 0.05rem;
+  min-width: 0;
+  font-size: 0.86rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.adm-account-name small {
+  color: #7f8696;
+  font-size: 0.74rem;
+  font-weight: 400;
+}
+.adm-signout {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.6rem;
+  transition:
+    background-color 160ms,
+    color 160ms;
+}
+.adm-signout svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (hover: hover) {
+  .adm-signout:hover {
+    background: rgb(255 255 255 / 0.08);
+    text-decoration: none;
+  }
+}
+
+/* ── Enquiries: room to breathe ── */
+.enq-inbox {
+  grid-template-columns: minmax(20rem, 27rem) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.enq-rows {
+  gap: 0.3rem;
+  padding: 0.5rem;
+}
+.enq-row {
+  gap: 0.5rem;
+  padding: 1rem 1.1rem 1.05rem 1.95rem;
+  border-radius: 0.8rem;
+}
+.enq-row-dot {
+  top: 1.45rem;
+  left: 0.85rem;
+}
+.enq-rows > li + li .enq-row:not([aria-current])::before {
+  content: "";
+  position: absolute;
+  top: -0.18rem;
+  left: 1.95rem;
+  right: 1.1rem;
+  height: 1px;
+  background: var(--a-line);
+}
+.enq-rows > li:has(.enq-row[aria-current]) + li .enq-row::before,
+.enq-rows > li:has(.enq-row:hover) + li .enq-row::before {
+  display: none;
+}
+.enq-row-msg {
+  line-height: 1.5;
+}
+.enq-read {
+  container-type: inline-size;
+  gap: 1.75rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+}
+.enq-read-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.35rem 1.1rem;
+  padding-bottom: 1.6rem;
+  border-bottom: 1px solid var(--a-line);
+}
+.enq-avatar {
+  grid-row: span 2;
+  align-self: start;
+  width: 3.25rem;
+  height: 3.25rem;
+  font-size: 1.05rem;
+  box-shadow: 0 8px 20px -10px rgb(0 80 212 / 0.6);
+}
+.enq-read-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.75rem;
+  min-width: 0;
+}
+.enq-read-who h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.2vw, 1.9rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.enq-read-co {
+  margin: 0;
+  color: var(--a-ink-2);
+  font-size: 1rem;
+}
+.enq-read-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.6rem;
+  min-width: 0;
+  color: var(--a-ink-2);
+  font-size: 0.92rem;
+}
+.enq-read-contact > a {
+  overflow-wrap: anywhere;
+  color: var(--a-blue);
+  font-weight: 500;
+  text-decoration: none;
+}
+.enq-read-contact > a:hover {
+  text-decoration: underline;
+}
+.enq-read-when {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  color: var(--a-ink-3);
+}
+.enq-read-when time {
+  color: var(--a-ink-2);
+}
+/* the time always gets its own line, so it never collides with a long address */
+.enq-read-when {
+  flex-basis: 100%;
+}
+.enq-glance {
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  border-radius: 1rem;
+}
+.enq-glance > div {
+  padding: 1.05rem 1.25rem 1.15rem;
+}
+.enq-glance dd {
+  margin-top: 0.4rem;
+}
+.enq-letter {
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 2px solid color-mix(in oklab, var(--a-blue) 30%, white);
+}
+.enq-letter p {
+  font-size: 1.08rem;
+  line-height: 1.75;
+}
+.enq-bar {
+  gap: 0.75rem;
+  padding-top: 1.5rem;
+}
+.adm .enq-notes {
+  padding: 1.15rem 1.25rem 1.25rem;
+}
+@container (max-width: 34rem) {
+  .enq-avatar {
+    grid-row: auto;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .enq-read-contact {
+    grid-column: 1 / -1;
+  }
+  .enq-glance {
+    grid-template-columns: 1fr 1fr;
+  }
+  .enq-letter {
+    padding-left: 1rem;
+  }
+}
+@media (max-width: 1180px) {
+  .enq-inbox {
+    grid-template-columns: 1fr;
+  }
+  .enq-rows {
+    max-height: none;
+  }
+  .enq-read {
+    position: static;
+    max-height: none;
+  }
+  .enq:not([data-reading]) .enq-read,
+  .enq[data-reading] .enq-rows {
+    display: none;
+  }
+  .enq-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    justify-self: start;
+    color: var(--a-ink-2);
+    font-size: 0.88rem;
+    text-decoration: none;
+  }
+  .enq-back svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-count,
+  .adm .admin-main > *,
+  .adm-project-grid > li,
+  .adm .admin-audit-list > article,
+  .adm-kpis > a,
+  .adm .admin-media-grid > article,
+  .enq-rows > li,
+  .adm-bars span,
+  .adm-ring-dial svg,
+  .adm-ring .adm-ring-value {
+    animation: none;
+  }
+}

@@ -10,12 +10,12 @@ import { adminToday } from "@/server/clock";
 const adminNavigation: readonly AdminNavItem[] = [
   { href: "/admin/dashboard", label: "Overview", short: "OV", icon: "overview" },
   { href: "/admin/contact", label: "Enquiries", short: "EN", icon: "enquiries" },
-  { href: "/admin/projects", label: "Projects", short: "PR", icon: "projects" },
-  { href: "/admin/media", label: "Media", short: "ME", icon: "media" },
-  { href: "/admin/audits", label: "Audits", short: "AU", icon: "audits" },
-  { href: "/admin/testimonials", label: "Testimonials", short: "TE", icon: "testimonials" },
-  { href: "/admin/technologies", label: "Technologies", short: "TC", icon: "technologies" },
-  { href: "/admin/settings", label: "Settings", short: "ST", icon: "settings" },
+  { href: "/admin/projects", label: "Projects", short: "PR", icon: "projects", group: "Content" },
+  { href: "/admin/testimonials", label: "Testimonials", short: "TE", icon: "testimonials", group: "Content" },
+  { href: "/admin/technologies", label: "Technologies", short: "TC", icon: "technologies", group: "Content" },
+  { href: "/admin/media", label: "Media", short: "ME", icon: "media", group: "Content" },
+  { href: "/admin/audits", label: "Audits", short: "AU", icon: "audits", group: "Site" },
+  { href: "/admin/settings", label: "Settings", short: "ST", icon: "settings", group: "Site" },
 ];
 
 /**
@@ -55,10 +55,15 @@ export function AdminShell({
           <span className="adm-avatar" aria-hidden="true">
             {initials}
           </span>
-          <span className="adm-account-name">{adminName}</span>
+          <span className="adm-account-name">
+            {adminName}
+            <small>Administrator</small>
+          </span>
           <form action={endAdminSession}>
-            <button type="submit" className="adm-signout">
-              Sign out
+            <button type="submit" className="adm-signout" aria-label="Sign out" title="Sign out">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M8 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8M12.5 6.5 16 10l-3.5 3.5M16 10H8" />
+              </svg>
             </button>
           </form>
         </div>

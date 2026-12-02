@@ -2,31 +2,30 @@ import Link from "next/link";
 
 import { setPerformanceAuditVisibility } from "@/features/audits/actions";
 import { AuditRunner } from "@/features/audits/audit-runner";
+import { Count } from "@/components/admin/count";
 import { getDb } from "@/server/db";
 
 export const maxDuration = 150;
 
-/** A Lighthouse-style score ring: green from 90, amber from 50, red below. */
-function ScoreRing({ value, label }: { value: number | null; label: string }) {
+/**
+ * A Lighthouse-style score ring: green from 90, amber from 50, red below. On load the ring sweeps round, runs a
+ * touch past its score and settles, while the number counts up (CSS only; reduced motion shows the result).
+ */
+function ScoreRing({ value, label, index }: { value: number | null; label: string; index: number }) {
   const tone = value === null ? "none" : value >= 90 ? "good" : value >= 50 ? "ok" : "poor";
-  const r = 22;
-  const c = 2 * Math.PI * r;
+  const delay = index * 110;
   return (
-    <div className="adm-ring" data-tone={tone}>
-      <svg viewBox="0 0 56 56" aria-hidden="true">
-        <circle cx="28" cy="28" r={r} className="adm-ring-track" />
-        <circle
-          cx="28"
-          cy="28"
-          r={r}
-          className="adm-ring-value"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - (value ?? 0) / 100)}
-          transform="rotate(-90 28 28)"
-        />
-      </svg>
-      <dt>{value ?? "—"}</dt>
-      <dd>{label}</dd>
+    <div className="adm-ring" data-tone={tone} style={{ "--to": value ?? 0, "--delay": `${delay}ms` } as React.CSSProperties}>
+      <dt>{label}</dt>
+      <dd>
+        <span className="adm-ring-dial">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="26" className="adm-ring-track" pathLength={100} />
+            <circle cx="32" cy="32" r="26" className="adm-ring-value" pathLength={100} />
+          </svg>
+          {value === null ? <span className="adm-ring-none">–</span> : <Count value={value} delay={delay} />}
+        </span>
+      </dd>
     </div>
   );
 }
@@ -147,8 +146,8 @@ export default async function AdminAuditsPage() {
                       { label: "Accessibility", value: audit.accessibilityScore },
                       { label: "Best practices", value: audit.bestPracticesScore },
                       { label: "SEO", value: audit.seoScore },
-                    ].map((score) => (
-                      <ScoreRing key={score.label} value={score.value} label={score.label} />
+                    ].map((score, i) => (
+                      <ScoreRing key={score.label} value={score.value} label={score.label} index={i} />
                     ))}
                   </dl>
                 ) : audit.failureMessage ? (

@@ -560,14 +560,6 @@
 .enq-back {
   display: none;
 }
-.enq-read-head {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--a-line);
-}
 .enq-avatar {
   display: grid;
   place-items: center;
@@ -579,22 +571,6 @@
   font-size: 1rem;
   font-weight: 500;
   letter-spacing: 0.02em;
-}
-.enq-read-head h2 {
-  margin: 0;
-  font-size: clamp(1.4rem, 2vw, 1.75rem);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-}
-.enq-read-head p {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-  margin: 0.3rem 0 0;
-  color: var(--a-ink-2);
-  font-size: 0.92rem;
 }
 .enq-read-head a {
   color: var(--a-blue);
@@ -629,19 +605,6 @@
     background: var(--a-line);
     color: var(--a-ink);
   }
-}
-.enq-read-when {
-  display: grid;
-  justify-items: end;
-  gap: 0.1rem;
-  margin: 0;
-  color: var(--a-ink-3);
-  font-size: 0.82rem;
-  text-align: right;
-}
-.enq-read-when time {
-  color: var(--a-ink-2);
-  font-weight: 500;
 }
 .enq-held {
   margin: 0;
@@ -856,14 +819,6 @@
   }
 }
 @media (max-width: 640px) {
-  .enq-read-head {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-  .enq-read-when {
-    grid-column: 1 / -1;
-    justify-items: start;
-    text-align: left;
-  }
   .enq-glance {
     grid-template-columns: 1fr 1fr;
   }
@@ -1047,60 +1002,6 @@
   gap: 0.5rem;
   margin-top: 1.25rem;
 }
-.adm-ring {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 0.35rem;
-  padding: 0.6rem 0.25rem 0.75rem;
-  border-radius: 0.8rem;
-  background: var(--a-paper);
-}
-.adm-ring svg {
-  width: 3.5rem;
-  height: 3.5rem;
-}
-.adm-ring circle {
-  fill: none;
-  stroke-width: 5;
-}
-.adm-ring .adm-ring-track {
-  stroke: var(--a-line);
-}
-.adm-ring .adm-ring-value {
-  stroke: var(--ring);
-  stroke-linecap: round;
-}
-.adm-ring[data-tone="good"] {
-  --ring: var(--a-green);
-}
-.adm-ring[data-tone="ok"] {
-  --ring: #c27a00;
-}
-.adm-ring[data-tone="poor"] {
-  --ring: var(--a-red);
-}
-.adm-ring[data-tone="none"] {
-  --ring: var(--a-line-2);
-}
-.adm .adm-ring dt {
-  position: absolute;
-  top: 2.35rem;
-  translate: 0 -50%;
-  color: var(--ring);
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
-.adm .adm-ring dd {
-  margin: 0;
-  color: var(--a-ink-2);
-  font-size: 0.74rem;
-  line-height: 1.3;
-  text-align: center;
-  text-transform: none;
-}
-
 /* Media: a calm grid of tiles */
 .adm .admin-media-upload {
   align-items: start;

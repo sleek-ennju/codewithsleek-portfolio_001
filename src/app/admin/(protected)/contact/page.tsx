@@ -184,7 +184,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
           </ul>
 
           {e && (
-            <article className="enq-read" id={`e-${e.id}`} aria-labelledby="enq-read-name">
+            <article key={e.id} className="enq-read" id={`e-${e.id}`} aria-labelledby="enq-read-name">
               <Link className="enq-back" href={href({})} scroll={false}>
                 <svg viewBox="0 0 16 16" aria-hidden="true">
                   <path d="M10 3 5 8l5 5" />
@@ -196,18 +196,19 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
                 <span className="enq-avatar" aria-hidden="true">
                   {initials(e.name)}
                 </span>
-                <div>
+                <div className="enq-read-who">
                   <h2 id="enq-read-name">{e.name}</h2>
-                  <p>
-                    {e.company && <span>{e.company} · </span>}
-                    <a href={`mailto:${e.email}`}>{e.email}</a>
-                    <CopyEmail email={e.email} />
-                  </p>
+                  {e.company && <p className="enq-read-co">{e.company}</p>}
                 </div>
-                <p className="enq-read-when">
-                  <time dateTime={e.createdAt.toISOString()}>{received(e.createdAt)}</time>
-                  <span>{ageLong(e.createdAt, now)}</span>
-                </p>
+                <div className="enq-read-contact">
+                  <a href={`mailto:${e.email}`}>{e.email}</a>
+                  <CopyEmail email={e.email} />
+                  <span className="enq-read-when">
+                    <time dateTime={e.createdAt.toISOString()}>{received(e.createdAt)}</time>
+                    <span aria-hidden="true">·</span>
+                    <span>{ageLong(e.createdAt, now)}</span>
+                  </span>
+                </div>
               </header>
 
               {e.heldReason && (

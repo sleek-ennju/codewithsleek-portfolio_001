@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { auth } from "@/auth";
+import { Count } from "@/components/admin/count";
 import { ADMIN_TZ, adminToday } from "@/server/clock";
 import { getOverview } from "@/server/queries/overview";
 
@@ -48,7 +49,9 @@ export default async function OverviewPage() {
       <div className="adm-overview-grid">
         <section className="admin-panel adm-hero" aria-labelledby="leads-title">
           <h2 id="leads-title">Leads, last 30 days</h2>
-          <p className="adm-hero-figure">{o.last30}</p>
+          <p className="adm-hero-figure">
+            <Count value={o.last30} delay={150} />
+          </p>
           <p className="adm-hero-delta" data-trend={diff > 0 ? "up" : diff < 0 ? "down" : "flat"}>
             {diff === 0
               ? `Same as the previous 30 days (${o.prev30})`
@@ -59,10 +62,10 @@ export default async function OverviewPage() {
             role="img"
             aria-label={`Leads per day over the last 30 days: ${o.last30} in total, busiest day ${max}.`}
           >
-            {o.days.map((d) => (
+            {o.days.map((d, i) => (
               <span
                 key={d.key}
-                style={{ height: `${d.n ? Math.max(12, (d.n / max) * 100) : 4}%` }}
+                style={{ height: `${d.n ? Math.max(12, (d.n / max) * 100) : 4}%`, "--i": i } as React.CSSProperties}
                 data-on={d.n ? "" : undefined}
                 title={`${d.label}: ${d.n}`}
               />
@@ -136,19 +139,27 @@ export default async function OverviewPage() {
       <div className="adm-kpis">
         <Link href="/admin/contact">
           <span>Leads waiting</span>
-          <strong>{o.waiting.length}</strong>
+          <strong>
+            <Count value={o.waiting.length} delay={250} />
+          </strong>
         </Link>
         <Link href="/admin/projects">
           <span>Published case studies</span>
-          <strong>{o.published}</strong>
+          <strong>
+            <Count value={o.published} delay={320} />
+          </strong>
         </Link>
         <Link href="/admin/testimonials">
           <span>Testimonials live</span>
-          <strong>{o.testimonials}</strong>
+          <strong>
+            <Count value={o.testimonials} delay={390} />
+          </strong>
         </Link>
         <Link href="/admin/audits">
           <span>Latest PageSpeed</span>
-          <strong>{o.latestAudit?.performanceScore ?? "–"}</strong>
+          <strong>
+            {o.latestAudit?.performanceScore != null ? <Count value={o.latestAudit.performanceScore} delay={460} /> : "–"}
+          </strong>
           {o.latestAudit && (
             <small>
               {o.latestAudit.project.title}, {o.latestAudit.strategy === "MOBILE" ? "phone" : "desktop"}

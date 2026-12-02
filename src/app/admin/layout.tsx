@@ -4,6 +4,8 @@ import "../globals.css";
 import "@/styles/admin/admin.css";
 // 5d: toasts, the enquiries inbox, the lit sign-in mark and the per-screen polish
 import "@/styles/admin/polish.css";
+// 5d round 2: room in Enquiries, the rail, audit rings, pages that come alive
+import "@/styles/admin/alive.css";
 
 import { Toaster } from "@/components/admin/toast";
 
