@@ -15,6 +15,16 @@ they had arrived, and the inbox lived behind a "Contact" link he never had reaso
 - Preview deployments write to their own Neon branch (found 2 Dec: a test sent on a preview never reached
   the live inbox). Good for testing; it also means a migration must reach the production branch separately.
 
+## Status
+
+- **5a built and on the v3 preview (2 Dec 2026):** migration applied to the preview's Neon branch (live database
+  has a clean history: the 4 earlier migrations were recorded). Signed-out access to the bell API and the nudge
+  job refused (401, also with a wrong key); `/admin` redirects to sign-in. `AUTH_SECRET` added for Preview and
+  `CRON_SECRET` for Preview + Production (generated and piped to Vercel, never displayed). Email alerts wait on
+  Resend (`RESEND_API_KEY`, `ALERTS_TO`).
+- Previews write to their own Neon branch, not the live database (a test sent on a preview never reached the
+  live inbox).
+
 ## The plan, in the order it lands
 
 ### 5a. Enquiries, done right (first, because it is costing work)
