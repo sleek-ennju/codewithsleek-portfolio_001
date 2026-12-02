@@ -58,7 +58,9 @@ export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** hero progress h and work progress w from the section's scroll progress p */
 export const phases = (p: number) => ({ h: clamp01(p / 0.5), w: clamp01((p - 0.5) / 0.5) });
 /** beam travel time (0–1) for hero progress h */
-export const drawFor = (h: number) => smoothstep(0.15, 0.88, h);
+// No hold and no ease-in: the beam moves from the very first pixel of scroll, so the visitor sees their scroll
+// do something at once (Emmanuel, 2 Dec 2026). It starts at full speed and settles into the lock.
+export const drawFor = (h: number) => 1 - (1 - range(0, 0.88, h)) ** 1.4;
 /** assembly of piece `i` (0 scattered → 1 home) for the beam's travel time */
 export const assemblyFor = (piece: Piece, draw: number) => smoothstep(piece.trigger - 0.1, piece.trigger + 0.06, draw);
 /** how lit the mark is overall at the lock (h 0.88–1) */

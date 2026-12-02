@@ -97,7 +97,7 @@ B5 (2500, 13700)  exit
    centre × **0.28 box widths**, z offset `(-1)^i × 0.16` widths, rotation `(x, y, z) = (0.32, 0.48, 0.30) × seed(i)`
    rad, with `seed(i)` ∈ [−1, 1] fixed per piece. Opacity 0.5, unlit (base navy glass only). *(Tuned 2 Dec 2026:
    0.9 widths and 0.5/0.8 rad threw pieces off-screen.)*
-3. **Beam.** `draw = smoothstep(0.15, 0.88, h)` drives a cyan tube along the path (`setDrawRange(0, count × draw)`),
+3. **Beam.** `draw = 1 − (1 − clamp(h / 0.88))^1.4` drives a cyan tube along the path (`setDrawRange(0, count × draw)`),
    radius **0.6% of the mark width**, additive blend, Sky Cyan `#19C6FF` fading to Azure `#0684FF` along its
    tail. On navy the lit mark uses the logo's **cyan variant** (`#19C6FF` at the light, `#0684FF` elsewhere). The head is a soft sprite **5× the tube radius**.
 4. **Assembly.** Piece *i* has a trigger `s_i` = the arc position on the path nearest its centroid. Its
@@ -109,7 +109,8 @@ B5 (2500, 13700)  exit
    each turn (it slows into a turn, speeds out). Desktop pointer tilts the whole mark toward the cursor,
    clamped to **6°**, eased at 1 − 0.0015^dt; idle drift `sin(t × 0.35) × 2°` after 2.6s without input. Loops stop
    when nothing changes.
-6. **Pacing (h).** 0–0.15 hold: "Attention is scattered." · 0.15–0.88 the beam draws; the turn labels arrive
+6. **Pacing (h).** No hold: the beam starts on the first pixel of scroll, at full speed, and decelerates into the
+   lock (Emmanuel, 2 Dec 2026: the 15% hold read as "my scroll did nothing"). 0–0.88 the beam draws; the turn labels arrive
    with the beam at B1 ("01 Found"), B2 ("02 Trusted"), B4 ("03 Chosen"), each label's opacity read from the
    same `draw` value · 0.88–1 lock: every piece home, the mark lit, the beam fades to 0.25, the line
    "We turn it into customers." and the two buttons arrive.
