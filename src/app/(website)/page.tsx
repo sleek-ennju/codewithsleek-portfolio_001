@@ -1,5 +1,6 @@
 import "@/styles/v3/turn.css";
 import "@/styles/v3/home.css";
+import "@/styles/v3/bento.css";
 
 import { getSiteSettings } from "@/features/settings/queries";
 import { HomeSections, type ProofRow } from "@/features/v3/home-sections";

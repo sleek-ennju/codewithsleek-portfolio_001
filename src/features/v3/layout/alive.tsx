@@ -14,7 +14,6 @@ import { usePathname } from "next/navigation";
 const REVEAL = [
   ".sec-head",
   ".index-list > li",
-  ".bento > .tile",
   ".process-list",
   ".ledger tbody tr",
   ".ledger-note",
@@ -73,14 +72,31 @@ export function Alive() {
       (r.top + window.scrollY > docEnd ? edge : io).observe(el);
     });
 
-    // a light that follows the pointer inside [data-glow-scope]; each [data-glow] gets coordinates of its own
+    // the bento cards assemble on the scroll itself (bento.css); this only tells their little stories when to play
+    document.querySelectorAll(".bento > .tile").forEach((el) => io.observe(el));
+
+    // the pointer, two ways: [data-tilt] cards get --px/--py (-1…1) so their layers lean by depth (bento.css),
+    // and inside [data-glow-scope] each [data-glow] gets a light at the pointer (the footer imprint)
     const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
     let raf = 0;
     let last: PointerEvent | null = null;
+    let tilted: HTMLElement | null = null;
     const paint = () => {
       raf = 0;
       if (!last) return;
-      const scope = (last.target as Element | null)?.closest?.("[data-glow-scope]");
+      const target = last.target as Element | null;
+      const tilt = target?.closest?.<HTMLElement>("[data-tilt]") ?? null;
+      if (tilted && tilted !== tilt) {
+        tilted.style.setProperty("--px", "0");
+        tilted.style.setProperty("--py", "0");
+      }
+      tilted = tilt;
+      if (tilt) {
+        const r = tilt.getBoundingClientRect();
+        tilt.style.setProperty("--px", (((last.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+        tilt.style.setProperty("--py", (((last.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+      }
+      const scope = target?.closest?.("[data-glow-scope]");
       if (!scope) return;
       scope.querySelectorAll<HTMLElement>("[data-glow]").forEach((el) => {
         const r = el.getBoundingClientRect();

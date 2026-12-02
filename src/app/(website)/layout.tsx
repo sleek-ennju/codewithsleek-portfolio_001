@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/shared/json-ld";
 import { siteConfig } from "@/config/site";
 import { getSiteSettings } from "@/features/settings/queries";
 import { Alive } from "@/features/v3/layout/alive";
+import { Cursor } from "@/features/v3/layout/cursor";
 import { SiteFooter } from "@/features/v3/layout/site-footer";
 import { SiteHeader } from "@/features/v3/layout/site-header";
 import { SmoothScroll } from "@/features/v3/layout/smooth-scroll";
@@ -76,6 +77,7 @@ export default async function WebsiteLayout({ children }: { children: React.Reac
       <SiteFooter email={settings.contactEmail} links={links} />
       <SmoothScroll />
       <Alive />
+      <Cursor />
     </div>
   );
 }
