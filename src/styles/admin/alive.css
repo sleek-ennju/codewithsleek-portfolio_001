@@ -667,3 +667,13 @@
     opacity: 0.16;
   }
 }
+
+/* Enquiries: Delete sits apart at the end of the action bar */
+.enq-bar .enq-delete {
+  margin-left: auto;
+}
+.enq-delete[data-armed] {
+  background: #c62828;
+  border-color: #c62828;
+  color: #fff;
+}

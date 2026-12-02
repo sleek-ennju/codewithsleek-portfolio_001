@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 
 import { toast } from "@/components/admin/toast";
 
-import { saveEnquiryNotes, setEnquiryCategory, setEnquiryStatus } from "./actions";
+import { deleteEnquiry, saveEnquiryNotes, setEnquiryCategory, setEnquiryStatus } from "./actions";
 
 type Status = "NEW" | "REPLIED" | "WON" | "NOT_A_FIT" | "ARCHIVED";
 type Category = "LEAD" | "PITCH" | "HELD";
@@ -149,5 +150,38 @@ export function EnquiryNotes({ id, notes }: { id: string; notes: string }) {
         {pending ? "Saving…" : "Save notes"}
       </button>
     </form>
+  );
+}
+
+/** Delete for good: the first tap arms it (5 s), the second deletes. No undo, so it asks twice. */
+export function EnquiryDelete({ id, name, backHref }: { id: string; name: string; backHref: string }) {
+  const router = useRouter();
+  const [armed, setArmed] = useState(false);
+  const [pending, start] = useTransition();
+
+  function onClick() {
+    if (!armed) {
+      setArmed(true);
+      toast.info("Tap again to delete", { description: `${name}'s enquiry will be gone for good.`, id: `delete-${id}`, duration: 5000 });
+      window.setTimeout(() => setArmed(false), 5000);
+      return;
+    }
+    start(async () => {
+      try {
+        const res = await deleteEnquiry(id);
+        toast.success(res.ok ? "Enquiry deleted" : "Already deleted", { id: `delete-${id}` });
+        router.replace(backHref, { scroll: false });
+        router.refresh();
+      } catch {
+        setArmed(false);
+        failed();
+      }
+    });
+  }
+
+  return (
+    <button type="button" className="admin-danger-button enq-delete" data-armed={armed || undefined} disabled={pending} onClick={onClick}>
+      {pending ? "Deleting…" : armed ? "Confirm delete" : "Delete"}
+    </button>
   );
 }

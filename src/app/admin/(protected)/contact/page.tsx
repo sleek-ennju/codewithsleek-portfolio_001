@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { CopyEmail, EnquiryMove, EnquiryNotes, EnquiryStatus } from "@/features/enquiries/enquiry-actions";
+import { CopyEmail, EnquiryDelete, EnquiryMove, EnquiryNotes, EnquiryStatus } from "@/features/enquiries/enquiry-actions";
 import { OpenMarker } from "@/features/enquiries/open-marker";
 import { ADMIN_TZ, nowMs } from "@/server/clock";
 import { getDb } from "@/server/db";
@@ -261,6 +261,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
                 )}
                 {e.category === "LEAD" && <EnquiryStatus id={e.id} status={e.status} />}
                 <EnquiryMove id={e.id} category={e.category} />
+                <EnquiryDelete id={e.id} name={e.name} backHref={href({})} />
               </div>
               {e.repliedAt && <p className="enq-replied">Replied {received(e.repliedAt)}</p>}
 

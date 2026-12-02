@@ -63,3 +63,22 @@ export async function markEnquiryRead(enquiryId: string) {
   await getDb().contactSubmission.updateMany({ where: { id: e, readAt: null }, data: { readAt: new Date() } });
   refresh();
 }
+
+/**
+ * Delete an enquiry for good (high-risk: the session is re-checked here, on the server). Its bell notifications
+ * go with it so nothing links to a message that is gone. Kept in the audit log by id only, no personal details.
+ */
+export async function deleteEnquiry(enquiryId: string) {
+  const session = await requireAdmin();
+  const e = id.parse(enquiryId);
+  const db = getDb();
+  const existing = await db.contactSubmission.findUnique({ where: { id: e }, select: { id: true } });
+  if (!existing) return { ok: false as const };
+  await db.$transaction([
+    db.contactSubmission.delete({ where: { id: e } }),
+    db.notification.deleteMany({ where: { dedupe: { in: [`enquiry:${e}`, `nudge:${e}`] } } }),
+    db.auditLog.create({ data: { actorId: session.user.id, action: "ENQUIRY_DELETED", entityType: "Enquiry", entityId: e } }),
+  ]);
+  refresh();
+  return { ok: true as const };
+}
