@@ -896,4 +896,13 @@
   .cs-next-go {
     display: none;
   }
+  .cs-numbers {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem 1rem;
+  }
+  /* the per-project ledger has no project column: device, then the date on its own line, then the four scores */
+  .cs-proof .ledger tbody td[data-label="Tested"] {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
 }
