@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { LIT, MARK } from "@/experience/mark";
+import { BEAM, MARK } from "@/experience/mark";
 
 /**
  * The phone menu: "The Mark opens" (docs in menu.css). The page steps back, a graphite sheet is laid over
@@ -167,8 +167,9 @@ export function MobileMenu({ items }: { items: readonly Item[] }) {
               cy={g.cy}
               r={g.r}
             >
-              <stop offset="0" stopColor={LIT.hot} />
-              <stop offset="1" stopColor={LIT.base} />
+              {/* on graphite the mark is lit brighter than on paper: azure at the light, electric blue elsewhere */}
+              <stop offset="0" stopColor={BEAM.head} />
+              <stop offset="1" stopColor={BEAM.tail} />
             </radialGradient>
           </defs>
           {[...MARK.pieces]

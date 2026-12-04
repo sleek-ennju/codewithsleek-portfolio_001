@@ -158,12 +158,12 @@ html[data-menu] .btn-nav {
 
 .menu-mark {
   position: absolute;
-  right: -42vw;
-  bottom: -4svh;
-  width: 132vw;
+  right: -30vw;
+  bottom: 3svh;
+  width: 118vw;
   height: auto;
   overflow: visible;
-  opacity: 0.55;
+  opacity: 0.42;
   pointer-events: none;
 }
 .menu-mark path {
