@@ -316,6 +316,7 @@ html[data-menu] .btn-nav {
 .menu-cta {
   position: relative;
   flex: none;
+  margin-top: auto; /* on tall phones the button sits at the foot of the screen */
   display: flex;
   align-items: center;
   justify-content: space-between;
