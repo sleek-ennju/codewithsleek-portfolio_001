@@ -180,14 +180,20 @@ html[data-menu] .btn-nav {
   text-transform: uppercase;
 }
 
-.menu-list {
-  position: relative;
+/* the nav element is the flex child: it takes the height left over, the list fills it */
+.menu-body > nav {
   flex: 1 1 auto;
   min-height: 16rem;
   max-height: 34rem;
   display: flex;
   flex-direction: column;
   margin-bottom: 1rem;
+}
+.menu-list {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   border-top: 1px solid var(--graphite-line);
 }
 /* the beam: down the rail, through every number */
@@ -343,13 +349,13 @@ html[data-menu] .btn-nav {
 .menu-mark {
   position: absolute;
   z-index: 0;
-  right: -1.5rem;
+  right: 3.9rem;
   top: 50%;
-  width: 9.5rem;
+  width: 5.4rem;
   height: auto;
   overflow: visible;
   translate: 0 -50%;
-  opacity: 0.6;
+  opacity: 0.7;
   pointer-events: none;
 }
 .menu-mark path {
