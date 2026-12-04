@@ -130,6 +130,13 @@
 .on-dark .soft {
   color: var(--on-dark-2);
 }
+/* the accent word lifts out of the soft line */
+.soft em {
+  color: var(--ink);
+}
+.on-dark .soft em {
+  color: var(--on-dark);
+}
 
 .bento {
   display: grid;

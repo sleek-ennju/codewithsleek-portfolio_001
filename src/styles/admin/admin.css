@@ -80,11 +80,13 @@
   height: auto;
 }
 .adm-wordmark {
-  font-family: var(--font-poppins), var(--font-sans), sans-serif;
-  font-size: 0.98rem;
+  font-family: var(--font-satoshi), var(--font-sans), sans-serif;
+  font-size: 1.02rem;
+  font-weight: 300;
+  letter-spacing: -0.015em;
 }
 .adm-wordmark b {
-  font-weight: 800;
+  font-weight: 900;
 }
 .adm-nav {
   display: grid;

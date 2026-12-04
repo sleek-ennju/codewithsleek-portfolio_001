@@ -58,7 +58,9 @@ export function HomeSections({ proof, email, bookingUrl }: { proof: ProofRow[]; 
       <section className="sec index" aria-labelledby="index-title">
         <div className="wrap">
           <div className="sec-head">
-            <h2 id="index-title">More we have shipped</h2>
+            <h2 id="index-title">
+              More we have <em>shipped</em>
+            </h2>
             <Link className="link-arrow" href="/projects">
               All case studies <Arrow />
             </Link>
@@ -93,7 +95,9 @@ export function HomeSections({ proof, email, bookingUrl }: { proof: ProofRow[]; 
         <div className="wrap">
           <div className="sec-head">
             <h2 id="build-title">
-              Start with a website. <span className="soft">Grow into a system.</span>
+              Start with a website. <span className="soft">
+                Grow into a <em>system.</em>
+              </span>
             </h2>
             <p>
               Most clients start with a site that finally does its job. As the business grows we add the parts that win
@@ -274,7 +278,9 @@ export function HomeSections({ proof, email, bookingUrl }: { proof: ProofRow[]; 
         <section className="sheet on-blue proof" id="proof" aria-labelledby="proof-title">
           <div className="wrap">
             <div className="sec-head">
-              <h2 id="proof-title">Measured, not guessed.</h2>
+              <h2 id="proof-title">
+                Measured, not <em>guessed.</em>
+              </h2>
               <p>
                 Every site we ship is tested with Google PageSpeed. Each result is dated and labelled by device, so you can
                 check it yourself.
@@ -335,7 +341,9 @@ export function HomeSections({ proof, email, bookingUrl }: { proof: ProofRow[]; 
             />
           </figure>
           <div className="founder-copy">
-            <h2 id="founder-title">You work with the person building it.</h2>
+            <h2 id="founder-title">
+              You work with the person <em>building</em> it.
+            </h2>
             <p>
               CodeWithSleek is led by Emmanuel Ihenacho, a full-stack engineer. No account managers passing messages along:
               the person on the call is the person writing the code, designing the moment and setting up your accounts.

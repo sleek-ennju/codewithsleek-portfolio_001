@@ -24,7 +24,7 @@ export function Logomark({ className, id = "lm", tone = "brand" }: { className?:
   );
 }
 
-/** "CODE" heavy, "withSleek" light, Poppins (brand skill: the wordmark). */
+/** "CODE" in Satoshi Black, "withSleek" in Satoshi Light (brand skill: the wordmark). */
 export function Wordmark() {
   return (
     <span className="wordmark">

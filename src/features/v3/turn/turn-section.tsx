@@ -74,7 +74,9 @@ export function TurnSection() {
 
         <div className="turn-work" id="work">
           <div className="turn-work-head">
-            <h2>Every piece is real work.</h2>
+            <h2>
+              Every piece is <em>real</em> work.
+            </h2>
             <Link className="link-arrow" href="/projects">
               All case studies <Arrow />
             </Link>

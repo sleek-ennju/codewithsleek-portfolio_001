@@ -27,7 +27,9 @@
   --on-dark-2: #a9afbd; /* 8.1:1 on graphite */
 
   --font: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mark: var(--font-poppins), var(--font);
+  --font-mark: var(--font-satoshi), var(--font);
+  /* the one accent word in a headline: Instrument Serif italic */
+  --font-accent-serif: var(--font-accent), "Iowan Old Style", Georgia, serif;
   --nav-h: 4.5rem;
   --wrap: min(92vw, 80rem);
   --radius: 1rem;

@@ -42,7 +42,9 @@ export default async function FounderPage() {
     <>
       <section className="founder-hero wrap">
         <div className="founder-hero-copy">
-          <h1>Frontend-first. Product-minded. Full-stack when it matters.</h1>
+          <h1>
+            Frontend-first. Product-minded. Full-stack when it <em>matters.</em>
+          </h1>
           <p>
             I’m Emmanuel Ihenacho, founder and lead engineer at CodeWithSleek. I turn a business’s goals and its brand into
             websites and systems that feel clear, deliberate and ready for real customers.
