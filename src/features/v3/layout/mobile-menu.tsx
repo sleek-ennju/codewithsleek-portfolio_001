@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { BEAM, MARK } from "@/experience/mark";
+import { BEAM, LIT, MARK } from "@/experience/mark";
 
 /**
  * The phone menu: "The Mark opens" (docs in menu.css). The page steps back, a graphite sheet is laid over
@@ -20,7 +20,7 @@ type Phase = "closed" | "open" | "closing";
 const CLOSE_MS = 460;
 const g = MARK.gradient;
 // how far each piece starts from home, in logo units, along its own explosion direction
-const FLY = 2600;
+const FLY = 4200;
 
 export function MobileMenu({ items }: { items: readonly Item[] }) {
   const router = useRouter();
@@ -152,44 +152,6 @@ export function MobileMenu({ items }: { items: readonly Item[] }) {
         tabIndex={-1}
         hidden={phase === "closed"}
       >
-        <svg
-          className="menu-mark"
-          viewBox={`${MARK.box.x} ${MARK.box.y} ${MARK.box.w} ${MARK.box.h}`}
-          aria-hidden="true"
-          focusable="false"
-        >
-          <defs>
-            <radialGradient
-              id="lm-menu"
-              gradientUnits="userSpaceOnUse"
-              gradientTransform={`matrix(${g.m.join(" ")})`}
-              cx={g.cx}
-              cy={g.cy}
-              r={g.r}
-            >
-              {/* on graphite the mark is lit brighter than on paper: azure at the light, electric blue elsewhere */}
-              <stop offset="0" stopColor={BEAM.head} />
-              <stop offset="1" stopColor={BEAM.tail} />
-            </radialGradient>
-          </defs>
-          {[...MARK.pieces]
-            .sort((a, b) => a.trigger - b.trigger)
-            .map((p, i) => (
-              <path
-                key={p.id}
-                d={p.d}
-                fill="url(#lm-menu)"
-                style={
-                  {
-                    "--dx": `${(p.dir[0] * FLY).toFixed(0)}px`,
-                    "--dy": `${(p.dir[1] * FLY).toFixed(0)}px`,
-                    "--r": `${(p.dir[0] * 28).toFixed(1)}deg`,
-                    "--k": i,
-                  } as React.CSSProperties
-                }
-              />
-            ))}
-        </svg>
 
         <div className="menu-body">
           <p className="menu-kicker">
@@ -218,11 +180,49 @@ export function MobileMenu({ items }: { items: readonly Item[] }) {
             </ol>
           </nav>
           <Link className="menu-cta" href="/start" onClick={(e) => go(e, "/start")} style={{ "--i": items.length } as React.CSSProperties}>
+            <svg
+              className="menu-mark"
+              viewBox={`${MARK.box.x} ${MARK.box.y} ${MARK.box.w} ${MARK.box.h}`}
+              aria-hidden="true"
+              focusable="false"
+            >
+              <defs>
+                <radialGradient
+                  id="lm-menu"
+                  gradientUnits="userSpaceOnUse"
+                  gradientTransform={`matrix(${g.m.join(" ")})`}
+                  cx={g.cx}
+                  cy={g.cy}
+                  r={g.r}
+                >
+                  {/* on the blue button the mark is its own navy gradient, lit azure at the light */}
+                  <stop offset="0" stopColor={BEAM.head} />
+                  <stop offset="1" stopColor={LIT.base} />
+                </radialGradient>
+              </defs>
+              {[...MARK.pieces]
+                .sort((a, b) => a.trigger - b.trigger)
+                .map((p, i) => (
+                  <path
+                    key={p.id}
+                    d={p.d}
+                    fill="url(#lm-menu)"
+                    style={
+                      {
+                        "--dx": `${(p.dir[0] * FLY).toFixed(0)}px`,
+                        "--dy": `${(p.dir[1] * FLY).toFixed(0)}px`,
+                        "--r": `${(p.dir[0] * 28).toFixed(1)}deg`,
+                        "--k": i,
+                      } as React.CSSProperties
+                    }
+                  />
+                ))}
+            </svg>
             <span>
               <small>Have something in mind?</small>
               Start a project
             </span>
-            <svg viewBox="0 0 16 16" aria-hidden="true">
+            <svg className="menu-cta-arrow" viewBox="0 0 16 16" aria-hidden="true">
               <path d="M4 12 12 4M5.5 4H12v6.5" />
             </svg>
           </Link>

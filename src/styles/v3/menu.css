@@ -4,11 +4,11 @@
  *
  *   0ms     the page steps back (scale .92, down 2.5rem, dims to 45%) into graphite, about the middle of the screen
  *   0ms     the graphite sheet rises from the bottom edge, top corners 2.5rem → square, 680ms
- *   180ms   the nine pieces of the mark fly in along their own explosion directions and lock together,
- *           45ms apart in The Turn's trigger order, 900ms each; the mark rests large and low behind the links
  *   300ms   each page name rises out of its own line (110% → 0, 6° → 0), 80ms apart
  *   320ms   the beam draws down the rail, 720ms; each number lights azure as the beam reaches it
- *   end     "Start a project" lands last, on blue
+ *   560ms   "Start a project" lands last, on blue; inside it the nine pieces of the mark fly in along their own
+ *           explosion directions and lock together (40ms apart in The Turn's order, 820ms each): the mark is
+ *           whole when the menu is. It lives in the button, never behind the names.
  *
  * Closing runs backwards and quicker (460ms): words drop, pieces scatter, the sheet falls, the page comes forward.
  * Reduced motion (data-motion="static" or no JavaScript flag): a 180ms fade, nothing moves.
@@ -156,34 +156,23 @@ html[data-menu] .btn-nav {
   display: none;
 }
 
-.menu-mark {
-  position: absolute;
-  right: -30vw;
-  bottom: 3svh;
-  width: 118vw;
-  height: auto;
-  overflow: visible;
-  opacity: 0.42;
-  pointer-events: none;
-}
-.menu-mark path {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
+/* the body starts under the nav (nothing ever scrolls beneath the logo) and fills the rest of the screen exactly:
+   the rows share the height, and the type is sized by height as well as width, so all four pages and the button
+   always fit without scrolling. Scrolling is only a safety net for phones held sideways. */
 .menu-body {
-  position: relative;
-  height: 100%;
+  position: absolute;
+  inset: var(--nav-h) 0 0;
   display: flex;
   flex-direction: column;
-  padding: calc(var(--nav-h) + 1.25rem) 4vw max(1.25rem, env(safe-area-inset-bottom));
+  width: min(100%, 44rem);
+  padding: 0.5rem 4vw max(1rem, env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 .menu-kicker {
   display: flex;
   justify-content: space-between;
-  padding-bottom: 0.9rem;
+  padding-bottom: 0.75rem;
   color: var(--on-dark-2);
   font-size: 0.72rem;
   font-weight: 600;
@@ -193,7 +182,12 @@ html[data-menu] .btn-nav {
 
 .menu-list {
   position: relative;
-  margin-bottom: 2rem;
+  flex: 1 1 auto;
+  min-height: 16rem;
+  max-height: 34rem;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1rem;
   border-top: 1px solid var(--graphite-line);
 }
 /* the beam: down the rail, through every number */
@@ -211,15 +205,44 @@ html[data-menu] .btn-nav {
 }
 .menu-list li {
   position: relative;
+  flex: 1 1 0;
+  display: flex;
+  min-height: 0;
   border-bottom: 1px solid var(--graphite-line);
 }
 .menu-list a {
+  position: relative;
+  flex: 1;
   display: grid;
   grid-template-columns: 2.1rem 1fr;
   column-gap: 0.9rem;
+  align-content: center;
   align-items: baseline;
-  padding: 1.05rem 0 1.05rem;
+  padding: 0.4rem 0;
   -webkit-tap-highlight-color: transparent;
+}
+/* pressing (or hovering, with a mouse) pours the beam's light into the row from the rail */
+.menu-list a::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 1.05rem;
+  background: linear-gradient(90deg, rgb(6 132 255 / 0.2), rgb(6 132 255 / 0.04) 55%, transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 420ms var(--ease-out);
+  pointer-events: none;
+}
+.menu-list a:active::before,
+.menu-list a:focus-visible::before {
+  transform: scaleX(1);
+}
+@media (hover: hover) {
+  .menu-list a:hover::before {
+    transform: scaleX(1);
+  }
+  .menu-list a:hover .menu-word span {
+    translate: 0.45rem 0;
+  }
 }
 .menu-num {
   position: relative;
@@ -236,11 +259,13 @@ html[data-menu] .btn-nav {
   text-shadow: 0 0 10px rgb(6 132 255 / 0.7);
 }
 .menu-word {
+  position: relative;
   display: block;
   overflow: hidden;
   padding-bottom: 0.12em; /* room for descenders inside the clip */
   margin-bottom: -0.12em;
-  font-size: clamp(2.1rem, 10.4vw, 3.4rem);
+  /* by width on phones, by height on short screens, never past 3rem */
+  font-size: clamp(1.6rem, min(9.6vw, 5.6svh), 3rem);
   font-weight: 500;
   line-height: 1.02;
   letter-spacing: -0.035em;
@@ -253,10 +278,17 @@ html[data-menu] .btn-nav {
     color var(--dur-2) var(--ease-out);
 }
 .menu-note {
+  position: relative;
   grid-column: 2;
-  margin-top: 0.35rem;
+  margin-top: 0.3rem;
   color: var(--on-dark-2);
-  font-size: 0.86rem;
+  font-size: 0.84rem;
+}
+/* short screens keep the names and drop the notes */
+@media (max-height: 620px) {
+  .menu-note {
+    display: none;
+  }
 }
 .menu-list a:active .menu-word span {
   translate: 0.45rem 0;
@@ -274,14 +306,17 @@ html[data-menu] .btn-nav {
   text-shadow: none;
 }
 
+/* the last beat: the button, and inside it the mark assembling, so the mark never sits behind the names */
 .menu-cta {
-  margin-top: auto;
+  position: relative;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 4.5rem;
+  min-height: 5.25rem;
   padding: 1rem 1.25rem;
+  overflow: hidden;
   border-radius: var(--radius-lg);
   background: var(--blue);
   color: white;
@@ -289,18 +324,41 @@ html[data-menu] .btn-nav {
   font-weight: 600;
   letter-spacing: -0.015em;
   box-shadow: 0 18px 40px -18px rgb(6 132 255 / 0.8);
+  isolation: isolate;
   -webkit-tap-highlight-color: transparent;
   transition: scale var(--dur-2) var(--ease-out);
+}
+.menu-cta > span {
+  position: relative;
+  z-index: 1;
 }
 .menu-cta small {
   display: block;
   margin-bottom: 0.15rem;
-  color: rgb(255 255 255 / 0.75);
+  color: rgb(255 255 255 / 0.8);
   font-size: 0.78rem;
   font-weight: 500;
   letter-spacing: 0;
 }
-.menu-cta svg {
+.menu-mark {
+  position: absolute;
+  z-index: 0;
+  right: -1.5rem;
+  top: 50%;
+  width: 9.5rem;
+  height: auto;
+  overflow: visible;
+  translate: 0 -50%;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.menu-mark path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.menu-cta-arrow {
+  position: relative;
+  z-index: 1;
   flex: none;
   width: 2.6rem;
   height: 2.6rem;
@@ -312,6 +370,7 @@ html[data-menu] .btn-nav {
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+  box-shadow: 0 6px 18px -6px rgb(8 5 79 / 0.6);
 }
 .menu-cta:active {
   scale: 0.98;
@@ -356,7 +415,7 @@ html[data-motion="full"] {
     animation: menu-rise 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   & [data-phase="open"] .menu-mark path {
-    animation: menu-piece-in 900ms calc(180ms + var(--k) * 45ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: menu-piece-in 820ms calc(620ms + var(--k) * 40ms) cubic-bezier(0.16, 1, 0.3, 1) both;
   }
   & [data-phase="open"] .menu-kicker {
     animation: menu-fade 360ms 260ms ease-out both;
