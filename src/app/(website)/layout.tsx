@@ -1,5 +1,6 @@
 import "@/styles/v3/tokens.css";
 import "@/styles/v3/base.css";
+import "@/styles/v3/menu.css";
 // after The Turn: reveals, the process light-up, the footer imprint (loaded after the page sheets below)
 import "@/styles/v3/alive.css";
 

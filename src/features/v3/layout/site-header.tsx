@@ -1,12 +1,13 @@
 import Link from "next/link";
 
 import { Logomark, Wordmark } from "./logo";
+import { MobileMenu } from "./mobile-menu";
 
 const nav = [
-  { label: "Work", href: "/projects" },
-  { label: "What we build", href: "/#build" },
-  { label: "How we work", href: "/#process" },
-  { label: "Founder", href: "/founder" },
+  { label: "Work", href: "/projects", note: "Case studies and the numbers" },
+  { label: "What we build", href: "/#build", note: "Sites, stores, admin, automation" },
+  { label: "How we work", href: "/#process", note: "Five stages, no surprises" },
+  { label: "Founder", href: "/founder", note: "Who builds it" },
 ];
 
 export function SiteHeader() {
@@ -29,19 +30,7 @@ export function SiteHeader() {
         <Link className="btn btn-nav" href="/start">
           Start a project
         </Link>
-        <details className="nav-menu">
-          <summary aria-label="Menu">
-            <span />
-            <span />
-          </summary>
-          <ul>
-            {nav.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href}>{item.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </details>
+        <MobileMenu items={nav} />
       </div>
     </header>
   );

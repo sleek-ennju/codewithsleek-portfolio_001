@@ -1,0 +1,474 @@
+/*
+ * The phone menu: "The Mark opens" (mobile-menu.tsx). The site's signature is The Turn: the logomark's pieces
+ * assemble and a blue beam runs. The menu replays it in the hand, in order:
+ *
+ *   0ms     the page steps back (scale .92, down 2.5rem, dims to 45%) into graphite, about the middle of the screen
+ *   0ms     the graphite sheet rises from the bottom edge, top corners 2.5rem → square, 680ms
+ *   180ms   the nine pieces of the mark fly in along their own explosion directions and lock together,
+ *           45ms apart in The Turn's trigger order, 900ms each; the mark rests large and low behind the links
+ *   300ms   each page name rises out of its own line (110% → 0, 6° → 0), 80ms apart
+ *   320ms   the beam draws down the rail, 720ms; each number lights azure as the beam reaches it
+ *   end     "Start a project" lands last, on blue
+ *
+ * Closing runs backwards and quicker (460ms): words drop, pieces scatter, the sheet falls, the page comes forward.
+ * Reduced motion (data-motion="static" or no JavaScript flag): a 180ms fade, nothing moves.
+ */
+
+/* ── trigger ── */
+.menu-trigger {
+  display: none;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.6rem;
+  padding: 0 0.4rem 0 0.95rem;
+  border: 0;
+  border-radius: 999px;
+  background: white;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--dur-3) var(--ease-out),
+    color var(--dur-3) var(--ease-out),
+    box-shadow var(--dur-3) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.menu-trigger-label {
+  display: grid;
+  height: 1.1em;
+  overflow: hidden;
+  line-height: 1.1;
+}
+.menu-trigger-label span {
+  grid-area: 1 / 1;
+  transition: translate var(--dur-3) var(--ease-out);
+}
+.menu-trigger-label span:last-child {
+  translate: 0 110%;
+}
+.menu-trigger-lines {
+  position: relative;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: background var(--dur-3) var(--ease-out);
+}
+.menu-trigger-lines i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.8rem;
+  height: 1.5px;
+  margin: -0.75px 0 0 -0.4rem;
+  border-radius: 2px;
+  background: white;
+  transition:
+    translate var(--dur-3) var(--ease-out),
+    rotate var(--dur-3) var(--ease-out),
+    background var(--dur-3) var(--ease-out);
+}
+.menu-trigger-lines i:first-child {
+  translate: 0 -2.5px;
+}
+.menu-trigger-lines i:last-child {
+  translate: 0 2.5px;
+}
+.menu-trigger:active {
+  scale: 0.96;
+}
+.menu-trigger:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .menu-trigger {
+    display: inline-flex;
+  }
+}
+
+/* open: the trigger turns into Close, on dark */
+html[data-menu="open"] .menu-trigger {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  color: var(--on-dark);
+}
+html[data-menu="open"] .menu-trigger-label span:first-child {
+  translate: 0 -110%;
+}
+html[data-menu="open"] .menu-trigger-label span:last-child {
+  translate: 0 0;
+}
+html[data-menu="open"] .menu-trigger-lines {
+  background: var(--on-dark);
+}
+html[data-menu="open"] .menu-trigger-lines i {
+  background: var(--graphite);
+}
+html[data-menu="open"] .menu-trigger-lines i:first-child {
+  translate: 0 0;
+  rotate: 45deg;
+}
+html[data-menu="open"] .menu-trigger-lines i:last-child {
+  translate: 0 0;
+  rotate: -45deg;
+}
+
+/* the nav sits on the sheet while it is open: no paper, light type, the button hands over to the menu's own */
+.nav {
+  transition:
+    background var(--dur-3) var(--ease-out),
+    box-shadow var(--dur-3) var(--ease-out);
+}
+.nav-brand {
+  transition: color var(--dur-3) var(--ease-out);
+}
+html[data-menu] .nav {
+  background: transparent;
+  box-shadow: none;
+}
+html[data-menu="open"] .nav-brand {
+  color: var(--on-dark);
+}
+html[data-menu="open"] .nav-mark path {
+  fill: var(--on-dark);
+}
+html[data-menu] .btn-nav {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* ── the sheet ── */
+.menu-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: -1; /* inside the nav: under the brand and trigger, over the page */
+  display: block;
+  overflow: hidden;
+  background: var(--graphite);
+  color: var(--on-dark);
+  outline: none;
+}
+.menu-sheet[hidden] {
+  display: none;
+}
+
+.menu-mark {
+  position: absolute;
+  right: -42vw;
+  bottom: -4svh;
+  width: 132vw;
+  height: auto;
+  overflow: visible;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.menu-mark path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.menu-body {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--nav-h) + 1.25rem) 4vw max(1.25rem, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.menu-kicker {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 0.9rem;
+  color: var(--on-dark-2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.menu-list {
+  position: relative;
+  margin-bottom: 2rem;
+  border-top: 1px solid var(--graphite-line);
+}
+/* the beam: down the rail, through every number */
+.menu-list::before {
+  content: "";
+  position: absolute;
+  left: 1.05rem;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: linear-gradient(var(--blue), var(--azure) 70%, var(--cyan));
+  box-shadow: 0 0 12px var(--azure);
+  transform-origin: top;
+  opacity: 0.85;
+}
+.menu-list li {
+  position: relative;
+  border-bottom: 1px solid var(--graphite-line);
+}
+.menu-list a {
+  display: grid;
+  grid-template-columns: 2.1rem 1fr;
+  column-gap: 0.9rem;
+  align-items: baseline;
+  padding: 1.05rem 0 1.05rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.menu-num {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  padding: 0.2rem 0.3rem;
+  border-radius: 0.35rem;
+  background: var(--graphite);
+  color: var(--azure);
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 10px rgb(6 132 255 / 0.7);
+}
+.menu-word {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em; /* room for descenders inside the clip */
+  margin-bottom: -0.12em;
+  font-size: clamp(2.1rem, 10.4vw, 3.4rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.menu-word span {
+  display: inline-block;
+  transform-origin: 0 100%;
+  transition:
+    translate var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out);
+}
+.menu-note {
+  grid-column: 2;
+  margin-top: 0.35rem;
+  color: var(--on-dark-2);
+  font-size: 0.86rem;
+}
+.menu-list a:active .menu-word span {
+  translate: 0.45rem 0;
+  color: var(--azure);
+}
+.menu-list a:focus-visible {
+  outline: 2px solid var(--azure);
+  outline-offset: -2px;
+  border-radius: 0.5rem;
+}
+/* the page you are on: its number is a solid chip */
+.menu-list a[aria-current="page"] .menu-num {
+  background: var(--azure);
+  color: var(--graphite);
+  text-shadow: none;
+}
+
+.menu-cta {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-lg);
+  background: var(--blue);
+  color: white;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  box-shadow: 0 18px 40px -18px rgb(6 132 255 / 0.8);
+  -webkit-tap-highlight-color: transparent;
+  transition: scale var(--dur-2) var(--ease-out);
+}
+.menu-cta small {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: rgb(255 255 255 / 0.75);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.menu-cta svg {
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0.75rem;
+  border-radius: 50%;
+  background: white;
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.menu-cta:active {
+  scale: 0.98;
+}
+.menu-cta:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+/* ── no motion: a fade, everything already in place ── */
+html:not([data-motion="full"]) .menu-sheet[data-phase="open"] {
+  animation: menu-fade 180ms ease-out both;
+}
+
+/* ── the opening and the close ── */
+html[data-motion="full"] {
+  & .v3 > main,
+  & .v3 > .foot {
+    transform-origin: 50% var(--menu-origin, 50vh);
+    transition:
+      transform 460ms cubic-bezier(0.65, 0, 0.35, 1),
+      filter 460ms ease,
+      border-radius 460ms ease;
+  }
+  /* tokens live on .v3, so the page edges use the graphite value itself */
+  &[data-menu],
+  &[data-menu] body,
+  &[data-menu] .v3 {
+    background: #0e1014;
+  }
+  &[data-menu="open"] .v3 > main,
+  &[data-menu="open"] .v3 > .foot {
+    transform: translateY(2.5rem) scale(0.92);
+    filter: brightness(0.45);
+    border-radius: var(--radius-lg);
+    transition-duration: 680ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* opening */
+  & .menu-sheet[data-phase="open"] {
+    animation: menu-rise 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  & [data-phase="open"] .menu-mark path {
+    animation: menu-piece-in 900ms calc(180ms + var(--k) * 45ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  & [data-phase="open"] .menu-kicker {
+    animation: menu-fade 360ms 260ms ease-out both;
+  }
+  & [data-phase="open"] .menu-list::before {
+    animation: menu-beam 720ms 320ms cubic-bezier(0.45, 0, 0.25, 1) both;
+  }
+  & [data-phase="open"] .menu-list li {
+    animation: menu-line 640ms calc(260ms + var(--i) * 80ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  & [data-phase="open"] .menu-word span {
+    animation: menu-word-in 760ms calc(300ms + var(--i) * 80ms) cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  }
+  & [data-phase="open"] .menu-note {
+    animation: menu-up 520ms calc(440ms + var(--i) * 80ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  /* each number lights as the beam passes it (the beam covers the four rows in 720ms) */
+  & [data-phase="open"] .menu-num {
+    animation: menu-lamp 420ms calc(340ms + var(--i) * 165ms) ease-out both;
+  }
+  & [data-phase="open"] .menu-cta {
+    animation: menu-up 640ms calc(420ms + var(--i) * 80ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* closing: the content drops first, the pieces scatter, then the sheet falls */
+  & .menu-sheet[data-phase="closing"] {
+    animation: menu-fall 400ms 60ms cubic-bezier(0.7, 0, 0.84, 0) both;
+  }
+  & [data-phase="closing"] .menu-body {
+    animation: menu-drop 220ms cubic-bezier(0.7, 0, 0.84, 0) both;
+  }
+  & [data-phase="closing"] .menu-mark path {
+    animation: menu-piece-out 380ms calc(var(--k) * 12ms) cubic-bezier(0.7, 0, 0.84, 0) both;
+  }
+}
+
+@keyframes menu-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes menu-rise {
+  from {
+    translate: 0 100%;
+    border-radius: 2.5rem 2.5rem 0 0;
+  }
+  to {
+    translate: 0 0;
+    border-radius: 0;
+  }
+}
+@keyframes menu-fall {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 100%;
+    border-radius: 2.5rem 2.5rem 0 0;
+  }
+}
+@keyframes menu-piece-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.85);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes menu-piece-out {
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.85);
+  }
+}
+@keyframes menu-beam {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes menu-line {
+  from {
+    border-bottom-color: transparent;
+  }
+}
+@keyframes menu-word-in {
+  from {
+    translate: 0 110%;
+    rotate: 6deg;
+  }
+}
+@keyframes menu-up {
+  from {
+    opacity: 0;
+    translate: 0 0.9rem;
+  }
+}
+@keyframes menu-lamp {
+  from {
+    color: var(--on-dark-2);
+    text-shadow: none;
+    scale: 0.8;
+  }
+  55% {
+    scale: 1.2;
+    color: white;
+    text-shadow: 0 0 16px var(--azure);
+  }
+}
+@keyframes menu-drop {
+  to {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
